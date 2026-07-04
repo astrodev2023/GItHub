@@ -1,0 +1,1688 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دورة Git & GitHub الاحترافية المتكاملة</title>
+    <!-- Google Fonts: Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #111827;
+            --bg-glass: rgba(17, 24, 39, 0.7);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --accent-git: #f05032;
+            --accent-github: #4f46e5;
+            --accent-cyan: #06b6d4;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --shadow-glow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background-image: 
+                radial-gradient(at 10% 20%, rgba(240, 80, 50, 0.05) 0px, transparent 50%),
+                radial-gradient(at 90% 10%, rgba(79, 70, 229, 0.05) 0px, transparent 50%),
+                radial-gradient(at 50% 80%, rgba(6, 182, 212, 0.03) 0px, transparent 50%);
+        }
+
+        /* Top Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: rgba(11, 15, 25, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-glass);
+            z-index: 10;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-area i {
+            font-size: 1.8rem;
+            color: var(--accent-git);
+        }
+
+        .logo-area h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--text-main), var(--accent-git));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .day-select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: var(--text-main);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .day-select:hover, .day-select:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.2);
+            background: var(--bg-secondary);
+        }
+
+        .day-select option {
+            background: var(--bg-secondary);
+            color: var(--text-main);
+        }
+
+        .toggle-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: var(--text-main);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.2);
+        }
+
+        /* Main Grid Area */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 3fr 2fr;
+            flex-grow: 1;
+            height: calc(100vh - 65px);
+            transition: grid-template-columns 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .workspace-grid.fullscreen-slide {
+            grid-template-columns: 1fr 0fr;
+        }
+
+        /* Left Side: Slide Viewer */
+        .slide-container {
+            position: relative;
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: rgba(17, 24, 39, 0.3);
+            overflow: hidden;
+            border-left: 1px solid var(--border-glass);
+        }
+
+        .slide-wrapper {
+            width: 100%;
+            max-width: 800px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .slide {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .slide-num {
+            font-size: 0.9rem;
+            color: var(--accent-cyan);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .slide-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 2rem;
+            line-height: 1.3;
+            position: relative;
+            display: inline-block;
+        }
+
+        .slide-title::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            right: 0;
+            width: 60px;
+            height: 4px;
+            background: var(--accent-git);
+            border-radius: 2px;
+        }
+
+        .slide-content-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .slide-content-list li {
+            font-size: 1.15rem;
+            line-height: 1.7;
+            color: #d1d5db;
+            position: relative;
+            padding-right: 2.2rem;
+        }
+
+        .slide-content-list li i {
+            position: absolute;
+            right: 0;
+            top: 0.3rem;
+            color: var(--accent-cyan);
+            font-size: 1rem;
+        }
+
+        .slide-content-list li strong {
+            color: #ffffff;
+        }
+
+        /* Slide Code Box */
+        .code-box {
+            background: #0d1117;
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+            position: relative;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .code-box pre {
+            color: #c9d1d9;
+            font-family: 'Consolas', 'Courier New', Courier, monospace;
+            overflow-x: auto;
+            font-size: 0.95rem;
+            white-space: pre-wrap;
+        }
+
+        .code-box .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: var(--text-muted);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .code-box .copy-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent-cyan);
+        }
+
+        /* Right Side: Presenter Dashboard */
+        .presenter-panel {
+            background-color: var(--bg-secondary);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            border-right: 1px solid var(--border-glass);
+            transition: all 0.5s ease;
+        }
+
+        .workspace-grid.fullscreen-slide .presenter-panel {
+            transform: translateX(100%);
+            opacity: 0;
+            padding: 0;
+            width: 0;
+        }
+
+        .panel-section {
+            padding: 1.75rem;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .panel-section:last-child {
+            border-bottom: none;
+        }
+
+        .panel-section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .panel-section-title i {
+            color: var(--accent-git);
+        }
+
+        .notes-content {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: #d1d5db;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 1rem;
+            border-left: 4px solid var(--accent-github);
+            border-radius: 4px;
+        }
+
+        .exercise-box {
+            background: rgba(6, 182, 212, 0.05);
+            border: 1px dashed rgba(6, 182, 212, 0.3);
+            padding: 1.25rem;
+            border-radius: 8px;
+        }
+
+        .exercise-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .exercise-steps {
+            list-style: decimal;
+            margin-right: 1.25rem;
+            color: #d1d5db;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        /* Bottom Control Bar */
+        .control-bar {
+            background-color: var(--bg-secondary);
+            border-top: 1px solid var(--border-glass);
+            padding: 0.75rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-grow: 1;
+            max-width: 50%;
+        }
+
+        .progress-bar-bg {
+            background: rgba(255, 255, 255, 0.05);
+            height: 6px;
+            border-radius: 10px;
+            flex-grow: 1;
+            overflow: hidden;
+            border: 1px solid var(--border-glass);
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, var(--accent-git), var(--accent-cyan));
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            min-width: 60px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: var(--text-main);
+            padding: 0.5rem 1.25rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent-github);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            border-color: var(--border-glass);
+        }
+
+        /* Keyboard shortcuts tip */
+        .shortcut-tip {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .key-badge {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            font-family: monospace;
+        }
+
+        /* Diagrams style */
+        .diagram-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 1.5rem;
+            gap: 1.5rem;
+        }
+
+        .diagram-node {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            text-align: center;
+            font-size: 0.9rem;
+            min-width: 120px;
+            position: relative;
+        }
+
+        .diagram-node.active-node {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.15);
+            background: rgba(6, 182, 212, 0.02);
+        }
+
+        .diagram-arrow {
+            display: flex;
+            align-items: center;
+            color: var(--accent-cyan);
+            font-weight: 700;
+        }
+
+        /* Comparative Table */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .comparison-table th, .comparison-table td {
+            padding: 12px 16px;
+            text-align: right;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .comparison-table th {
+            background: rgba(6, 182, 212, 0.1);
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .comparison-table td strong {
+            color: var(--accent-cyan);
+        }
+
+        /* Custom alert styles inside slides */
+        .info-alert {
+            background: rgba(6, 182, 212, 0.08);
+            border-right: 4px solid var(--accent-cyan);
+            padding: 1rem;
+            border-radius: 0 8px 8px 0;
+            margin-top: 1rem;
+            font-size: 1.05rem;
+            color: #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="logo-area">
+            <i class="fa-brands fa-git-alt"></i>
+            <h1>دورة Git & GitHub الاحترافية</h1>
+        </div>
+        <div class="nav-controls">
+            <select id="daySelector" class="day-select">
+                <option value="0">اليوم الأول: الأساسيات والمدخل (الشرائح 1-14)</option>
+                <option value="14">اليوم الثاني: الربط والمزامنة السحابية (الشرائح 15-24)</option>
+                <option value="24">اليوم الثالث: الفروع والعمل الجماعي (الشرائح 25-36)</option>
+                <option value="36">اليوم الرابع: رفع واستضافة المشاريع (الشرائح 37-47)</option>
+            </select>
+            <button class="toggle-btn" id="toggleNotes">
+                <i class="fa-solid fa-chalkboard-user"></i>
+                <span id="toggleText">إخفاء لوحة المتحدث</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace-grid" id="mainGrid">
+        <!-- Slide Viewer (Left) -->
+        <div class="slide-container">
+            <div class="slide-wrapper" id="slidesWrapper">
+
+                <!-- ==================== DAY 1 SLIDES (1-14) ==================== -->
+                <!-- Slide 1 -->
+                <div class="slide active" data-notes-index="0" data-exercise-index="0">
+                    <span class="slide-num"><i class="fa-solid fa-graduation-cap"></i> اليوم الأول • مقدمة</span>
+                    <h2 class="slide-title">احتراف Git & GitHub في 4 أيام</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-check"></i> <strong>نقطة الانطلاق:</strong> رحلتك من الفوضى المجلدية التقليدية إلى التنظيم البرمجي المتكامل.</li>
+                        <li><i class="fa-solid fa-check"></i> <strong>المنهج العملي:</strong> الدمج التفاعلي المباشر بين الشرح النظري والتطبيق الفوري.</li>
+                        <li><i class="fa-solid fa-check"></i> <strong>أدوات التدريب:</strong> التدريب المباشر باستخدام بيئة وأدوات <strong>VS Code</strong>.</li>
+                        <li><i class="fa-solid fa-check"></i> <strong>هيكلية الدورة:</strong> 4 أيام تدريبية بمعدل ساعتين يومياً (إجمالي 8 ساعات).</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 2 -->
+                <div class="slide" data-notes-index="1" data-exercise-index="0">
+                    <span class="slide-num"><i class="fa-solid fa-clock-rotate-left"></i> الساعة الأولى • المفاهيم</span>
+                    <h2 class="slide-title">نظام التحكم في النسخ (Version Control System)</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-clock"></i> <strong>آلة الزمن الخاصة بكودك:</strong> سجل تاريخي متكامل يوثق تطور مشروعك خطوة بخطوة.</li>
+                        <li><i class="fa-solid fa-eye"></i> <strong>الشفافية الكاملة:</strong> معرفة تفاصيل التعديلات (من قام بالتغيير؟ متى؟ ولأي سبب؟).</li>
+                        <li><i class="fa-solid fa-shield-halved"></i> <strong>الأمان التام:</strong> التراجع عن الأخطاء والعودة لنسخ برمجية سابقة ومستقرة في أي وقت.</li>
+                        <li><i class="fa-solid fa-users"></i> <strong>تنسيق جماعي:</strong> عمل عدة مطورين على نفس الملفات دون تداخل أو حذف للأكواد.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 3 -->
+                <div class="slide" data-notes-index="2" data-exercise-index="0">
+                    <span class="slide-num"><i class="fa-solid fa-arrows-left-right"></i> الساعة الأولى • المقارنة</span>
+                    <h2 class="slide-title">ثنائي القوة: Git ضد GitHub</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-brands fa-git-alt" style="color: var(--accent-git);"></i> <strong>Git (المحرك المحلي):</strong> أداة تثبت محلياً على حاسوبك تعمل دون اتصال لتتبع وإدارة تاريخ التعديلات.</li>
+                        <li><i class="fa-brands fa-github"></i> <strong>GitHub (المنصة السحابية):</strong> موقع سحابي عالمي يتيح لك رفع مستودعات Git ومشاركتها والتعاون مع الفريق.</li>
+                        <li><i class="fa-solid fa-lightbulb"></i> <strong>التشبيه البسيط:</strong> Git هو محرك السيارة الذكي المتواجد بداخلها، بينما GitHub هو الطريق السريع ومواقف السيارات العامة.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 4 -->
+                <div class="slide" data-notes-index="3" data-exercise-index="0">
+                    <span class="slide-num"><i class="fa-solid fa-folder-open"></i> الساعة الأولى • المفاهيم</span>
+                    <h2 class="slide-title">المفاهيم الأساسية: المستودع (Repository)</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-folder-tree"></i> <strong>مجلد المشروع الخاضع للرقابة:</strong> مجلد عادي تم تفعيل Git فيه ليصبح ذا حراسة أمنية وتاريخية.</li>
+                        <li><i class="fa-solid fa-database"></i> <strong>قاعدة بيانات متكاملة:</strong> يحتوي على ملفات المشروع وصور كاملة من التغييرات والتاريخ.</li>
+                        <li><i class="fa-solid fa-desktop"></i> <strong>المستودع المحلي (Local):</strong> الأرشيف المتواجد على قرصك الصلب وتعمل عليه بمفردك.</li>
+                        <li><i class="fa-solid fa-cloud"></i> <strong>المستودع البعيد (Remote):</strong> الأرشيف المشترك المرفوع على خوادم GitHub السحابية.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 5 -->
+                <div class="slide" data-notes-index="4" data-exercise-index="0">
+                    <span class="slide-num"><i class="fa-solid fa-camera"></i> الساعة الأولى • المفاهيم</span>
+                    <h2 class="slide-title">المفاهيم الأساسية: لقطة الحفظ (Commit)</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-floppy-disk"></i> <strong>نقطة الحفظ (Save Point):</strong> توثيق دائم لحالة الملفات والتعديلات الحالية في خط الزمن.</li>
+                        <li><i class="fa-solid fa-message"></i> <strong>رسالة الـ Commit:</strong> وصف نصي يكتبه المطور يوضح فيه ماهية التغييرات (مثل: إضافة ميزة الدخول).</li>
+                        <li><i class="fa-solid fa-fingerprint"></i> <strong>معرّف فريد (SHA Hash):</strong> رمز رقمي مشفر يميز كل عملية حفظ للرجوع إليها مستقبلاً.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 6 -->
+                <div class="slide" data-notes-index="5" data-exercise-index="0">
+                    <span class="slide-num"><i class="fa-solid fa-store-slash"></i> الساعة الأولى • المفاهيم</span>
+                    <h2 class="slide-title">المفاهيم الأساسية: منطقة التحضير (Staging Area)</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-layer-group"></i> <strong>المنطقة البرزخية:</strong> محطة انتقالية مؤقتة تقف فيها الملفات قبل حفظها النهائي.</li>
+                        <li><i class="fa-solid fa-cart-shopping"></i> <strong>سلة تسوق التعديلات:</strong> تختار منها بدقة وتحدد أي الملفات سيندرج تحت الـ Commit القادم.</li>
+                        <li><i class="fa-solid fa-sliders"></i> <strong>المرونة القصوى:</strong> تتيح لك مراجعة وتصفية التعديلات وتفادي خلط الأكواد غير الجاهزة.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 7 -->
+                <div class="slide" data-notes-index="6" data-exercise-index="1">
+                    <span class="slide-num"><i class="fa-solid fa-brain"></i> الساعة الأولى • تمرين تفاعلي</span>
+                    <h2 class="slide-title">تمرين: رحلة التعديلات في المناطق الثلاث</h2>
+                    <ul class="slide-content-list">
+                        <li>فهم مسار تدفق الأكواد ذهنياً قبل التطبيق البرمجي:</li>
+                    </ul>
+                    <div class="diagram-container">
+                        <div class="diagram-node active-node" id="dn-working">
+                            <i class="fa-solid fa-laptop-code"></i>
+                            <div>المجلد المحلي<br><small>(Working Dir)</small></div>
+                        </div>
+                        <div class="diagram-arrow"><i class="fa-solid fa-circle-arrow-left"></i> add</div>
+                        <div class="diagram-node" id="dn-stage">
+                            <i class="fa-solid fa-boxes-packing"></i>
+                            <div>منطقة التحضير<br><small>(Staging Area)</small></div>
+                        </div>
+                        <div class="diagram-arrow"><i class="fa-solid fa-circle-arrow-left"></i> commit</div>
+                        <div class="diagram-node" id="dn-repo">
+                            <i class="fa-solid fa-box-archive"></i>
+                            <div>الأرشيف المحلي<br><small>(Repository)</small></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 8 -->
+                <div class="slide" data-notes-index="7" data-exercise-index="2">
+                    <span class="slide-num"><i class="fa-solid fa-gears"></i> الساعة الثانية • الإعدادات</span>
+                    <h2 class="slide-title">تثبيت Git وضبط الهوية البرمجية</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-download"></i> <strong>تحميل الأداة:</strong> تحميل وتثبيت Git من الموقع الرسمي <span style="direction: ltr; display: inline-block;">git-scm.com</span>.</li>
+                        <li><i class="fa-solid fa-id-card"></i> <strong>إعداد الهوية:</strong> ربط تعديلاتك باسمك وإيميلك عبر موجه الأوامر:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre>git config --global user.name "your_username"
+git config --global user.email "your_email@example.com"</pre>
+                    </div>
+                </div>
+
+                <!-- Slide 9 -->
+                <div class="slide" data-notes-index="8" data-exercise-index="2">
+                    <span class="slide-num"><i class="fa-solid fa-cloud-arrow-up"></i> الساعة الثانية • السحاب</span>
+                    <h2 class="slide-title">إنشاء حساب GitHub</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-user-plus"></i> <strong>التسجيل الرسمي:</strong> التوجه لموقع GitHub.com وبدء التسجيل المجاني.</li>
+                        <li><i class="fa-solid fa-signature"></i> <strong>الهوية الرقمية:</strong> اختيار اسم مستخدم احترافي وقصير يعبر عن شخصيتك البرمجية.</li>
+                        <li><i class="fa-solid fa-envelope-circle-check"></i> <strong>التأكيد والتهيئة:</strong> تفعيل الحساب بريدياً واستكشاف لوحة التحكم الرئيسية للمنصة.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 10 -->
+                <div class="slide" data-notes-index="9" data-exercise-index="2">
+                    <span class="slide-num"><i class="fa-solid fa-wand-magic-sparkles"></i> الساعة الثانية • الأوامر</span>
+                    <h2 class="slide-title">بدء التتبع المحلي: git init</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-bolt"></i> <strong>الأمر الأول:</strong> تحويل مجلد مشروعك إلى مستودع تتبع برمجى خاضع لـ Git.</li>
+                        <li><i class="fa-solid fa-eye-slash"></i> <strong>المجلد الخفي (.git):</strong> مجلد قاعدة البيانات الذي يختزن كل تاريخ وتغييرات كودك.</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre>git init</pre>
+                    </div>
+                </div>
+
+                <!-- Slide 11 -->
+                <div class="slide" data-notes-index="10" data-exercise-index="2">
+                    <span class="slide-num"><i class="fa-solid fa-cloud-arrow-down"></i> الساعة الثانية • الأوامر</span>
+                    <h2 class="slide-title">جلب المشاريع السحابية: git clone</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-copy"></i> <strong>النسخ البرمجي:</strong> تحميل نسخة كاملة من مستودع سحابي متواجد على GitHub وجلبه لجهازك.</li>
+                        <li><i class="fa-solid fa-history"></i> <strong>تاريخ متكامل:</strong> لا يقوم بتحميل الملفات الحالية فقط، بل بكافة تاريخ وتعديلات المشروع.</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre>git clone https://github.com/aboshima/contact_form.git</pre>
+                    </div>
+                </div>
+
+                <!-- Slide 12 -->
+                <div class="slide" data-notes-index="11" data-exercise-index="2">
+                    <span class="slide-num"><i class="fa-solid fa-eye"></i> الساعة الثانية • الأوامر</span>
+                    <h2 class="slide-title">عينك الساهرة: git status</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-circle-question"></i> <strong>الأمر الأكثر استخداماً:</strong> يخبرك بحالة المستودع الحالية وموقع ملفاتك.</li>
+                        <li><i class="fa-solid fa-palette"></i> <strong>الألوان التفاعلية:</strong>
+                            <br>&nbsp;&nbsp;• اللون <strong style="color: #ef4444;">الأحمر</strong>: ملفات معدلة أو جديدة لم يتم وضعها في منطقة التحضير.
+                            <br>&nbsp;&nbsp;• اللون <strong style="color: #22c55e;">الأخضر</strong>: ملفات تم تحضيرها بنجاح وهي بانتظار الحفظ الـ Commit.
+                        </li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre>git status</pre>
+                    </div>
+                </div>
+
+                <!-- Slide 13 -->
+                <div class="slide" data-notes-index="12" data-exercise-index="2">
+                    <span class="slide-num"><i class="fa-solid fa-floppy-disk"></i> الساعة الثانية • الأوامر</span>
+                    <h2 class="slide-title">التحضير ثم الحفظ: git add & git commit</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-angles-left"></i> <strong>نقل الملفات لمنطقة التحضير (Staging):</strong></li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre>git add README.md  # إضافة ملف محدد
+git add .          # إضافة كافة الملفات والتعديلات الحالية</pre>
+                    </div>
+                    <ul class="slide-content-list" style="margin-top: 1rem;">
+                        <li><i class="fa-solid fa-angles-left"></i> <strong>حفظ التغييرات بشكل دائم بلقطة تاريخية مع رسالة واضحة:</strong></li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre>git commit -m "Initial Commit: Add README for VS Code"</pre>
+                    </div>
+                </div>
+
+                <!-- Slide 14 -->
+                <div class="slide" data-notes-index="13" data-exercise-index="2">
+                    <span class="slide-num"><i class="fa-solid fa-laptop-file"></i> الساعة الثانية • تطبيق عملي</span>
+                    <h2 class="slide-title">سيناريو متكامل للتطبيق المحلي</h2>
+                    <ul class="slide-content-list">
+                        <li>سنقوم بتنفيذ الخطوات التالية على سطر الأوامر لتثبيت المفهوم:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre># 1. إنشاء مجلد المشروع والدخول إليه
+mkdir VS Code-demo
+cd VS Code-demo
+
+# 2. بدء مستودع Git محلي وفحصه
+git init
+git status
+
+# 3. إنشاء ملف جديد وإضافته ثم عمل Commit
+echo "# VS Code Project" > README.md
+git status
+git add README.md
+git commit -m "Initial Commit: Add README for VS Code"
+git status</pre>
+                    </div>
+                </div>
+
+
+                <!-- ==================== DAY 2 SLIDES (15-24) ==================== -->
+                <!-- Slide 15 -->
+                <div class="slide" data-notes-index="14" data-exercise-index="3">
+                    <span class="slide-num"><i class="fa-solid fa-cloud-arrow-up"></i> اليوم الثاني • مقدمة</span>
+                    <h2 class="slide-title">اليوم الثاني: رفع المشاريع ومزامنة السحاب</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-check"></i> <strong>الخروج للعالم الخارجي:</strong> ربط كودك المحلي بالسحاب والاحتفاظ بنسخ احتياطية آمنة.</li>
+                        <li><i class="fa-solid fa-check"></i> <strong>أدوات الربط:</strong> فهم أوامر الربط والدفع والسحب الأساسية.</li>
+                        <li><i class="fa-solid fa-check"></i> <strong>مشروع التدريب:</strong> محاكاة رفع ومتابعة تغييرات مستودع <strong>VS Code</strong> على GitHub.</li>
+                        <li><i class="fa-solid fa-check"></i> <strong>الأمان:</strong> حماية مستودعك وإعداد هويتك باستخدام المفاتيح البرمجية.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 16 -->
+                <div class="slide" data-notes-index="15" data-exercise-index="3">
+                    <span class="slide-num"><i class="fa-solid fa-network-wired"></i> اليوم الثاني • المفاهيم</span>
+                    <h2 class="slide-title">ما هو المستودع البعيد؟ (Remote Repo)</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-server"></i> <strong>الاستضافة الخارجية:</strong> مستودع Git الخاص بك والمخزن على خوادم سحابية (مثل GitHub).</li>
+                        <li><i class="fa-solid fa-bullseye"></i> <strong>مصدر الحقيقة الموحد:</strong> المرجع الرئيسي والوحيد الذي يلتقي فيه جميع أعضاء فريقك البرمجي.</li>
+                        <li><i class="fa-solid fa-share-nodes"></i> <strong>المشاركة والتزامن:</strong> كل عضو لديه نسخة محلية كاملة تتصل بالمستودع السحابي.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 17 -->
+                <div class="slide" data-notes-index="16" data-exercise-index="3">
+                    <span class="slide-num"><i class="fa-solid fa-link"></i> اليوم الثاني • الأوامر</span>
+                    <h2 class="slide-title">ربط المستودع السحابي: git remote</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-plus"></i> <strong>أمر الربط الأساسي:</strong> إضافة اتصال سحابي جديد لمشروعك محلياً:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre>git remote add origin https://github.com/USERNAME/VS Code-app.git</pre>
+                    </div>
+                    <ul class="slide-content-list" style="margin-top: 1rem;">
+                        <li><i class="fa-solid fa-magnifying-glass"></i> <strong>فحص وتدقيق عناوين المزامنة:</strong></li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre>git remote -v</pre>
+                    </div>
+                </div>
+
+                <!-- Slide 18 -->
+                <div class="slide" data-notes-index="17" data-exercise-index="3">
+                    <span class="slide-num"><i class="fa-solid fa-arrow-up-from-bracket"></i> اليوم الثاني • الأوامر</span>
+                    <h2 class="slide-title">رفع الملفات للسحاب: git push</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-rocket"></i> <strong>الرفع الأول (تعريف المرجع):</strong> رفع الفرع وتحديده كفرع افتراضي:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre>git push -u origin main</pre>
+                    </div>
+                    <ul class="slide-content-list" style="margin-top: 1rem;">
+                        <li><i class="fa-solid fa-check-double"></i> <strong>الرفع اللاحق (مباشر وسريع):</strong> يكتفى بكتابة:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre>git push</pre>
+                    </div>
+                </div>
+
+                <!-- Slide 19 -->
+                <div class="slide" data-notes-index="18" data-exercise-index="3">
+                    <span class="slide-num"><i class="fa-solid fa-arrows-spin"></i> اليوم الثاني • الأوامر</span>
+                    <h2 class="slide-title">جلب التغييرات: git pull مقابل git fetch</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-cloud-arrow-down"></i> <strong>`git fetch` (الاستكشاف الآمن):</strong> جلب بيانات التحديثات من GitHub دون دمجها في أكوادك المحلية.</li>
+                        <li><i class="fa-solid fa-cloud-arrow-down" style="color: var(--accent-cyan);"></i> <strong>`git pull` (المزامنة الفورية):</strong> جلب التعديلات ودمجها مباشرة في كودك الحالي.</li>
+                        <li><i class="fa-solid fa-equals"></i> <strong>المعادلة البرمجية:</strong> <code style="color: var(--accent-cyan);">git pull = git fetch + git merge</code></li>
+                    </ul>
+                </div>
+
+                <!-- Slide 20 -->
+                <div class="slide" data-notes-index="19" data-exercise-index="3">
+                    <span class="slide-num"><i class="fa-solid fa-play"></i> اليوم الثاني • تطبيق عملي</span>
+                    <h2 class="slide-title">تطبيق: رفع مشروع VS Code لأول مرة</h2>
+                    <ul class="slide-content-list">
+                        <li>الخطوات المتبعة لتهيئة وربط المستودع ودفع الكود لـ GitHub:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre># 1. تهيئة المستودع وإضافة الملفات
+git init
+git add .
+git commit -m "Initial Commit: Add VS Code Source Files"
+
+# 2. تغيير اسم الفرع الرئيسي لـ main وربط المستودع البعيد
+git branch -M main
+git remote add origin https://github.com/your-username/VS Code-app.git
+
+# 3. دفع الملفات للسحاب وتثبيت الفرع
+git push -u origin main</pre>
+                    </div>
+                </div>
+
+                <!-- Slide 21 -->
+                <div class="slide" data-notes-index="20" data-exercise-index="3">
+                    <span class="slide-num"><i class="fa-solid fa-arrows-spin"></i> اليوم الثاني • المفاهيم</span>
+                    <h2 class="slide-title">دورة حياة المطور اليومية (Workflow)</h2>
+                    <ul class="slide-content-list">
+                        <li>تتلخص دورة التطوير والمزامنة المستمرة في الخطوات التالية:</li>
+                    </ul>
+                    <div class="diagram-container">
+                        <div class="diagram-node">1. Pull التحديثات</div>
+                        <div class="diagram-arrow">→</div>
+                        <div class="diagram-node">2. تعديل الكود</div>
+                        <div class="diagram-arrow">→</div>
+                        <div class="diagram-node">3. Add & Commit</div>
+                        <div class="diagram-arrow">→</div>
+                        <div class="diagram-node">4. Push للسحاب</div>
+                    </div>
+                </div>
+
+                <!-- Slide 22 -->
+                <div class="slide" data-notes-index="21" data-exercise-index="3">
+                    <span class="slide-num"><i class="fa-solid fa-lock"></i> اليوم الثاني • الأمان</span>
+                    <h2 class="slide-title">التحقق من الهوية: HTTPS ضد SSH</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-shield"></i> <strong>HTTPS:</strong> الاتصال البسيط والافتراضي، يتطلب استخدام رمز وصول شخصي (Personal Access Token) مصمت للأمان.</li>
+                        <li><i class="fa-solid fa-key"></i> <strong>SSH (أمان فائق):</strong> استخدام زوج مفاتيح مشفر (عام وخاص)، ووضع العام على GitHub ليتم التعرف على حاسوبك آلياً دون كتابة كلمة مرور تكراراً.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 23 -->
+                <div class="slide" data-notes-index="22" data-exercise-index="3">
+                    <span class="slide-num"><i class="fa-solid fa-desktop"></i> اليوم الثاني • واجهة المستخدم</span>
+                    <h2 class="slide-title">متابعة التغييرات من موقع GitHub</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-search"></i> تصفح تاريخ الـ **Commits** الكامل على الويب.</li>
+                        <li><i class="fa-solid fa-code-compare"></i> مقارنة التغيرات في الأسطر سطر بوسطر.</li>
+                        <li><i class="fa-solid fa-file-code"></i> استعراض التعديلات باللون **الأخضر** للإضافة والـ **أحمر** للحذف.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 24 -->
+                <div class="slide" data-notes-index="23" data-exercise-index="4">
+                    <span class="slide-num"><i class="fa-solid fa-circle-play"></i> اليوم الثاني • تمرين عملي</span>
+                    <h2 class="slide-title">تمرين اليوم الثاني: التحدي السحابي</h2>
+                    <ul class="slide-content-list">
+                        <li>قم بتطبيق خطوات الرفع والمزامنة كالتالي:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre># 1. أنشئ مستودع سحابي باسم VS Code-cloud على GitHub
+# 2. اربط مستودعك المحلي به
+git remote add origin https://github.com/USERNAME/VS Code-cloud.git
+
+# 3. ارفع ملفات الـ PDFs والمشروع
+git push -u origin main
+
+# 4. قم بتعديل ملف نصي محلياً واكتب التحديث
+# 5. قم بعمل Add و Commit ثم Push للتحديث الأخير
+# 6. افتح موقع GitHub وتأكد من تحديث الكود وتاريخ التعديل</pre>
+                    </div>
+                </div>
+
+
+                <!-- ==================== DAY 3 SLIDES (25-36) ==================== -->
+                <!-- Slide 25 -->
+                <div class="slide" data-notes-index="24" data-exercise-index="5">
+                    <span class="slide-num"><i class="fa-solid fa-people-group"></i> اليوم الثالث • مقدمة</span>
+                    <h2 class="slide-title">اليوم الثالث: بيئة العمل الجماعية والمتقدمة</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-check"></i> <strong>العمل كمجموعات:</strong> آليات العمل الجماعي وتقسيم المهام بين المبرمجين.</li>
+                        <li><i class="fa-solid fa-check"></i> <strong>الفروع والدمج (Branches):</strong> عزل التعديلات البرمجية وتطوير الخصائص بأمان.</li>
+                        <li><i class="fa-solid fa-check"></i> <strong>حل التعارضات:</strong> السيطرة الكاملة على تعارضات الكود البرمجية وتجنب فقدان البيانات.</li>
+                        <li><i class="fa-solid fa-check"></i> <strong>أدوات الإدارة السحابية:</strong> Pull Requests, Issues, Projects.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 26 -->
+                <div class="slide" data-notes-index="25" data-exercise-index="5">
+                    <span class="slide-num"><i class="fa-solid fa-code-branch"></i> اليوم الثالث • المفاهيم</span>
+                    <h2 class="slide-title">مفهوم الفروع (Branching)</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-tree"></i> <strong>الفرع الرئيسي (`main`):</strong> يحتوي على الكود المستقر والجاهز للإنتاج دائماً.</li>
+                        <li><i class="fa-solid fa-code-fork"></i> <strong>الفروع الجانبية (`feature-branch`):</strong> مسار منفصل كلياً للعمل على ميزة جديدة دون التأثير على الكود الرئيسي.</li>
+                        <li><i class="fa-solid fa-shield-halved"></i> <strong>الأمان:</strong> إذا تلف كود الفرع الجانبي، يبقى الفرع الرئيسي سليماً تماماً.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 27 -->
+                <div class="slide" data-notes-index="26" data-exercise-index="5">
+                    <span class="slide-num"><i class="fa-solid fa-terminal"></i> اليوم الثالث • الأوامر</span>
+                    <h2 class="slide-title">إدارة وفحص الفروع محلياً</h2>
+                    <ul class="slide-content-list">
+                        <li>أوامر فحص وإنشاء والتحويل بين الفروع المختلفة:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre>git branch                 # عرض الفروع الحالية
+git branch feature-login   # إنشاء فرع جديد
+git checkout feature-login # الانتقال للفرع الجديد
+
+# طريقة مختصرة (إنشاء وانتقال فوري)
+git checkout -b feature-payment</pre>
+                    </div>
+                </div>
+
+                <!-- Slide 28 -->
+                <div class="slide" data-notes-index="27" data-exercise-index="5">
+                    <span class="slide-num"><i class="fa-solid fa-code-merge"></i> اليوم الثالث • الأوامر</span>
+                    <h2 class="slide-title">دمج فروع الكود: git merge</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-angles-left"></i> <strong>الخطوة 1:</strong> انتقل للفرع الرئيسي المستهدف أولاً:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre>git checkout main</pre>
+                    </div>
+                    <ul class="slide-content-list" style="margin-top: 1rem;">
+                        <li><i class="fa-solid fa-angles-left"></i> <strong>الخطوة 2:</strong> ادمج تعديلات الفرع الجانبي فيه:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre>git merge feature-login</pre>
+                    </div>
+                </div>
+
+                <!-- Slide 29 -->
+                <div class="slide" data-notes-index="28" data-exercise-index="5">
+                    <span class="slide-num"><i class="fa-solid fa-triangle-exclamation"></i> اليوم الثالث • المفاهيم</span>
+                    <h2 class="slide-title">ما هو تعارض الدمج؟ (Merge Conflict)</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-triangle-exclamation" style="color: #ef4444;"></i> يحدث تعارض عندما يقوم شخصان بتعديل نفس السطر البرمجي في نفس الملف.</li>
+                        <li><i class="fa-solid fa-ban"></i> لا يستطيع Git تمييز الكود الأصح تلقائياً لتفادي مسح عمل أحدهما.</li>
+                        <li><i class="fa-solid fa-circle-info"></i> يوقف Git الدمج فوراً ويضع علامات التعارض داخل الملف ويطلب منك التدخل البشري لحل المشكلة.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 30 -->
+                <div class="slide" data-notes-index="29" data-exercise-index="5">
+                    <span class="slide-num"><i class="fa-solid fa-file-shield"></i> اليوم الثالث • حل المشاكل</span>
+                    <h2 class="slide-title">كيف نحل تعارض الدمج يدوياً؟</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-check"></i> افتح الملف المتأثر في VS Code وركز على العلامات التالية:</li>
+                    </ul>
+                    <div class="code-box">
+                        <pre>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+تعديلك الحالي (الفرع النشط حالياً)
+=======
+تعديل المطور الآخر القادم من الفرع الثاني
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature-branch</pre>
+                    </div>
+                    <ul class="slide-content-list" style="margin-top: 1rem;">
+                        <li><i class="fa-solid fa-check"></i> اختر الكود المناسب، احذف العلامات التحذيرية، احفظ الملف، ثم نفذ:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre>git add .
+git commit -m "Resolved Merge Conflict in dashboard"</pre>
+                    </div>
+                </div>
+
+                <!-- Slide 31 -->
+                <div class="slide" data-notes-index="30" data-exercise-index="5">
+                    <span class="slide-num"><i class="fa-solid fa-code-pull-request"></i> اليوم الثالث • العمل الجماعي</span>
+                    <h2 class="slide-title">طلبات السحب (Pull Requests)</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-envelope-open-text"></i> **طلب السحب (PR):** إشعار سحابي على GitHub تطلب فيه دمج فرعك الجانبي بالرئيسي.</li>
+                        <li><i class="fa-solid fa-comments"></i> **نقاش برمجى:** مساحة مخصصة للتحاور ومناقشة التعديلات سطر بوسطر مع زملائك.</li>
+                        <li><i class="fa-solid fa-shield-halved"></i> **أمان التعديل:** لا يُدمج الكود إلا بعد المراجعة والتحقق من سلامة الأكواد.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 32 -->
+                <div class="slide" data-notes-index="31" data-exercise-index="5">
+                    <span class="slide-num"><i class="fa-solid fa-user-check"></i> اليوم الثالث • العمل الجماعي</span>
+                    <h2 class="slide-title">مراجعة الكود البرمجى (Code Review)</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-quote-right"></i> **التعليق المباشر:** إمكانية ترك تعليقات واقتراحات لتحسين الكود على أسطر محددة.</li>
+                        <li><i class="fa-solid fa-check-circle"></i> **الموافقات (Approvals):** تتطلب المشاريع البرمجية موافقة مطور أو أكثر قبل الدمج.</li>
+                        <li><i class="fa-solid fa-bolt"></i> **الدمج السحابي (Merge):** يتم الدمج بضغطة زر واحدة من GitHub بعد استيفاء الشروط.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 33 -->
+                <div class="slide" data-notes-index="32" data-exercise-index="5">
+                    <span class="slide-num"><i class="fa-solid fa-list-check"></i> اليوم الثالث • الإدارة</span>
+                    <h2 class="slide-title">GitHub Issues & Projects</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-bug"></i> <strong>GitHub Issues:</strong> تذاكر لتسجيل الأخطاء (Bugs)، أو طلب الميزات الجديدة، ومتابعتها.</li>
+                        <li><i class="fa-solid fa-kanban"></i> <strong>GitHub Projects:</strong> لوحات عمل رشيقة (Kanban) لمتابعة تقدم المهمة (ToDo -> In Progress -> Done).</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 34 -->
+                <div class="slide" data-notes-index="33" data-exercise-index="5">
+                    <span class="slide-num"><i class="fa-solid fa-circle-check"></i> اليوم الثالث • نصائح</span>
+                    <h2 class="slide-title">أفضل الممارسات لفرق العمل الاحترافية</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-check"></i> قم بعمل Commits دورية وصغيرة وموجهة لمهمة واحدة.</li>
+                        <li><i class="fa-solid fa-check"></i> اكتب رسائل Commit معبرة وواضحة جداً للفريق.</li>
+                        <li><i class="fa-solid fa-check"></i> **قاعدة ذهبية:** لا تعدل مباشرة على الفرع الرئيسي `main`.</li>
+                        <li><i class="fa-solid fa-check"></i> قم بعمل `git pull` باستمرار قبل بدء العمل البرمجي لتجنب التعارضات.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 35 -->
+                <div class="slide" data-notes-index="34" data-exercise-index="5">
+                    <span class="slide-num"><i class="fa-solid fa-flag-checkered"></i> اليوم الثالث • مراجعة</span>
+                    <h2 class="slide-title">رحلتنا البرمجية: مراجعة وخاتمة</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-check"></i> **اليوم الأول:** مفاهيم التتبع، التثبيت، والعمل الفردي محلياً.</li>
+                        <li><i class="fa-solid fa-check"></i> **اليوم الثاني:** المزامنة السحابية ومشاركة الأكواد على GitHub.</li>
+                        <li><i class="fa-solid fa-check"></i> **اليوم الثالث:** الفروع، العمل الجماعي، وحل التعارضات البرمجية.</li>
+                        <li><i class="fa-solid fa-star"></i> **الممارسة المستمرة** هي سر التميز في عالم هندسة البرمجيات.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 36 -->
+                <div class="slide" data-notes-index="35" data-exercise-index="6">
+                    <span class="slide-num"><i class="fa-solid fa-circle-play"></i> اليوم الثالث • تمرين عملي</span>
+                    <h2 class="slide-title">تمرين اليوم الثالث: العمل الجماعي والتعارض</h2>
+                    <ul class="slide-content-list">
+                        <li>التطبيق الثنائي المشترك لحل تحدي الدمج والتعارض:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre># 1. مبرمج (أ) يدعو مبرمج (ب) كمساهم (Collaborator) في مستودع GitHub.
+# 2. مبرمج (ب) يستنسخ المستودع: git clone <url>
+# 3. يعدل الطرفان على نفس السطر في نفس الملف محلياً في فترتين متزامنتين.
+# 4. يقوم مبرمج (أ) بالرفع بنجاح: git add -> git commit -> git push
+# 5. يحاول مبرمج (ب) الرفع ليرفض النظام ويطلب منه المزامنة.
+# 6. يقوم مبرمج (ب) بكتابة: git pull ليحدث التعارض.
+# 7. يحل مبرمج (ب) التعارض في محرر الأكواد، ثم ينفذ: git add . -> git commit -> git push</pre>
+                    </div>
+                </div>
+
+                <!-- ==================== DAY 4 SLIDES (37-46) ==================== -->
+                <!-- Slide 37 -->
+                <div class="slide" data-notes-index="36" data-exercise-index="7">
+                    <span class="slide-num"><i class="fa-solid fa-cloud-arrow-up"></i> اليوم الرابع • مقدمة</span>
+                    <h2 class="slide-title">الدرس الرابع: رفع واستضافة المشاريع البرمجية</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-globe"></i> <strong>الخروج للإنترنت:</strong> نقل مشاريعك البرمجية من جهازك المحلي لتصبح متاحة للعالم.</li>
+                        <li><i class="fa-solid fa-rocket"></i> <strong>بناء معرض أعمالك:</strong> نشر مشاريعك كصفحات ويب حية يعاينها أصحاب العمل فوراً.</li>
+                        <li><i class="fa-solid fa-gift"></i> <strong>الاستضافة المجانية:</strong> الاستفادة من خدمة GitHub Pages للمواقع الثابتة.</li>
+                        <li><i class="fa-solid fa-server"></i> <strong>الاستضافة الاحترافية:</strong> استضافة المواقع الديناميكية وقواعد البيانات عبر Hostinger.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 38 -->
+                <div class="slide" data-notes-index="37" data-exercise-index="7">
+                    <span class="slide-num"><i class="fa-solid fa-circle-question"></i> اليوم الرابع • مفاهيم</span>
+                    <h2 class="slide-title">ما هي استضافة المواقع؟ (Web Hosting)</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-server"></i> <strong>مفهوم الاستضافة:</strong> وضع ملفات موقعك على خادم (Server) متصل بالإنترنت طوال الوقت لكي يصل إليه الزوار.</li>
+                        <li><i class="fa-solid fa-code"></i> <strong>المواقع الثابتة (Static Sites):</strong> تتكون من ملفات HTML/CSS/JS فقط وتُعرض للكل بنفس الطريقة دون الحاجة لقاعدة بيانات.</li>
+                        <li><i class="fa-solid fa-database"></i> <strong>المواقع الديناميكية (Dynamic Sites):</strong> مواقع تتغير بياناتها لكل مستخدم وتتطلب خادم تشغيل (مثل PHP/Node.js) وقاعدة بيانات.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 39 -->
+                <div class="slide" data-notes-index="38" data-exercise-index="7">
+                    <span class="slide-num"><i class="fa-solid fa-bolt"></i> اليوم الرابع • GitHub Pages</span>
+                    <h2 class="slide-title">البوابة المجانية: GitHub Pages</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-tags"></i> <strong>استضافة مدمجة:</strong> خدمة تقدمها GitHub مجاناً لاستضافة المواقع الثابتة مباشرة من مستودعك.</li>
+                        <li><i class="fa-solid fa-check-double"></i> <strong>الدعم الفني:</strong> تدعم ملفات الويب القياسية (أو مشاريع Flutter Web و React/Vue بعد بنائها وتصديرها).</li>
+                        <li><i class="fa-solid fa-lock"></i> <strong>شهادة الأمان SSL:</strong> توفر اتصالاً آمناً (HTTPS) بموقعك تلقائياً وبدون أي رسوم إضافية.</li>
+                        <li><i class="fa-solid fa-link"></i> <strong>الرابط الافتراضي:</strong> يظهر موقعك على الرابط التالي:
+                            <br><code style="color: var(--accent-cyan); font-size: 1.05rem; padding-right: 1.5rem;">https://username.github.io/repo-name/</code>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Slide 40 -->
+                <div class="slide" data-notes-index="39" data-exercise-index="7">
+                    <span class="slide-num"><i class="fa-solid fa-list-numeric"></i> اليوم الرابع • خطوات عمل</span>
+                    <h2 class="slide-title">خطوات رفع الموقع على GitHub Pages</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-1"></i> تأكد من وجود ملف <strong>index.html</strong> في المجلد الرئيسي لمستودعك على GitHub.</li>
+                        <li><i class="fa-solid fa-2"></i> توجه إلى صفحة المستودع على GitHub، ثم اضغط على زر الإعدادات <strong>Settings</strong>.</li>
+                        <li><i class="fa-solid fa-3"></i> من القائمة الجانبية اليسرى، اختر قسم <strong>Pages</strong>.</li>
+                        <li><i class="fa-solid fa-4"></i> تحت قسم Build and deployment، حدد الفرع المستهدف (غالباً <strong>main</strong> أو master).</li>
+                        <li><i class="fa-solid fa-5"></i> اختر المجلد الرئيسي <strong>/ (root)</strong> ثم اضغط على زر الحفظ <strong>Save</strong>.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 41 -->
+                <div class="slide" data-notes-index="40" data-exercise-index="7">
+                    <span class="slide-num"><i class="fa-solid fa-circle-notch"></i> اليوم الرابع • المزامنة</span>
+                    <h2 class="slide-title">متابعة النشر والتحديث التلقائي</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-square-poll-horizontal"></i> <strong>مراقبة البناء (GitHub Actions):</strong> يمكنك التوجه لتبويب Actions لمشاهدة بناء ونشر موقعك مباشرة.</li>
+                        <li><i class="fa-solid fa-globe"></i> <strong>العنوان النشط:</strong> بمجرد اكتمال البناء، ستجد رابط موقعك الحي معروضاً في أعلى صفحة Pages.</li>
+                        <li><i class="fa-solid fa-sync"></i> <strong>التحديث التلقائي المستمر:</strong> بمجرد دفع أي تعديل جديد عبر <code>git push</code> سيقوم GitHub بتحديث موقعك على الإنترنت تلقائياً خلال ثوانٍ.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 42 -->
+                <div class="slide" data-notes-index="41" data-exercise-index="7">
+                    <span class="slide-num"><i class="fa-solid fa-globe"></i> اليوم الرابع • نطاق مخصص</span>
+                    <h2 class="slide-title">ربط نطاق مخصص (Custom Domain)</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-signature"></i> <strong>إضفاء الطابع الاحترافي:</strong> ربط اسم نطاق خاص بك (مثل <code>www.myname.com</code>) بدلاً من نطاق GitHub.</li>
+                        <li><i class="fa-solid fa-sliders"></i> <strong>الإعداد في GitHub:</strong> اكتب نطاقك الخاص في حقل Custom domain داخل إعدادات Pages ثم اضغط Save.</li>
+                        <li><i class="fa-solid fa-network-wired"></i> <strong>ربط الـ DNS:</strong> في لوحة تحكم نطاقك (مثل GoDaddy أو Namecheap):
+                            <br>• أضف سجل من نوع <strong>CNAME</strong> يوجه النطاق الفرعي <code>www</code> إلى <code>username.github.io</code>.
+                            <br>• أو أضف سجلات من نوع <strong>A</strong> تشير إلى عناوين IP الأربعة الخاصة بـ GitHub.
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Slide 43 -->
+                <div class="slide" data-notes-index="42" data-exercise-index="7">
+                    <span class="slide-num"><i class="fa-solid fa-server"></i> اليوم الرابع • Hostinger</span>
+                    <h2 class="slide-title">الاستضافة الاحترافية: Hostinger</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-crown"></i> <strong>دعم كامل للمواقع الديناميكية:</strong> تتيح لك تشغيل قواعد بيانات MySQL ولغات برمجة السيرفر (PHP, Node.js, Python, Laravel).</li>
+                        <li><i class="fa-solid fa-sliders"></i> <strong>لوحة تحكم hPanel:</strong> لوحة تحكم سهلة الاستخدام لإدارة الملفات، قواعد البيانات، حسابات البريد، والنطاقات.</li>
+                        <li><i class="fa-solid fa-shield"></i> <strong>حماية وأداء أعلى:</strong> حماية متقدمة ضد الهجمات، ودعم فني متكامل على مدار الساعة.</li>
+                        <li><i class="fa-solid fa-upload"></i> <strong>مرونة النشر:</strong> يمكنك رفع كود موقعك يدوياً عبر مدير الملفات، أو ربطه بمستودع Git الخاص بك.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 44 -->
+                <div class="slide" data-notes-index="43" data-exercise-index="7">
+                    <span class="slide-num"><i class="fa-solid fa-file-zipper"></i> اليوم الرابع • رفع يدوي</span>
+                    <h2 class="slide-title">الرفع إلى Hostinger عبر مدير الملفات</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-hammer"></i> <strong>الخطوة 1: بناء المشروع:</strong> قم بإنشاء النسخة النهائية من موقعك محلياً (مثل <code>npm run build</code> لمشاريع React).</li>
+                        <li><i class="fa-solid fa-file-archive"></i> <strong>الخطوة 2: الضغط:</strong> قم بضغط ملفات المشروع في ملف واحد بصيغة <strong>ZIP</strong> لتسريع عملية الرفع.</li>
+                        <li><i class="fa-solid fa-folder-open"></i> <strong>الخطوة 3: فتح المجلد:</strong> ادخل للوحة hPanel -> اختر <strong>File Manager</strong> -> افتح المجلد <strong>public_html</strong>.</li>
+                        <li><i class="fa-solid fa-arrow-up-from-bracket"></i> <strong>الخطوة 4: الرفع والفك:</strong> ارفع ملف ZIP إلى داخل <code>public_html</code> ثم قم بفك الضغط (Extract) هناك.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 45 -->
+                <div class="slide" data-notes-index="44" data-exercise-index="7">
+                    <span class="slide-num"><i class="fa-solid fa-code-branch"></i> اليوم الرابع • الرفع التلقائي</span>
+                    <h2 class="slide-title">الرفع التلقائي والمستمر عبر Git في Hostinger</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-link"></i> <strong>الخطوة 1: الربط:</strong> ادخل إلى hPanel -> اختر قسم <strong>Advanced</strong> -> ثم اضغط على <strong>Git</strong>.</li>
+                        <li><i class="fa-solid fa-paste"></i> <strong>الخطوة 2: الإعداد:</strong> أدخل رابط مستودع GitHub الخاص بك (HTTPS أو SSH) وحدد الفرع الرئيسي <code>main</code> ثم اضغط <strong>Create</strong>.</li>
+                        <li><i class="fa-solid fa-gears"></i> <strong>الخطوة 3: التحديث المستمر:</strong> انسخ رابط الـ <strong>Webhook URL</strong> المتاح لك في الاستضافة وضعه في إعدادات مستودع GitHub.</li>
+                        <li><i class="fa-solid fa-bolt"></i> <strong>النتيجة السحرية:</strong> بمجرد كتابة <code>git push</code> محلياً, سيتصل GitHub بالاستضافة ويحدث موقعك في ثوانٍ تلقائياً!</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 46 -->
+                <div class="slide" data-notes-index="45" data-exercise-index="7">
+                    <span class="slide-num"><i class="fa-solid fa-clipboard-list"></i> اليوم الرابع • مقارنة</span>
+                    <h2 class="slide-title">مقارنة سريعة بين استضافة GitHub و Hostinger</h2>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>الميزة</th>
+                                <th>GitHub Pages</th>
+                                <th>Hostinger</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>التكلفة</strong></td>
+                                <td>مجانية تماماً (Free)</td>
+                                <td>مدفوعة باشتراك شهري/سنوي</td>
+                            </tr>
+                            <tr>
+                                <td><strong>نوع المواقع</strong></td>
+                                <td>ثابتة فقط (Static)</td>
+                                <td>ثابتة وديناميكية (Dynamic)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>قواعد البيانات</strong></td>
+                                <td>لا يدعم</td>
+                                <td>يدعم MySQL بشكل كامل</td>
+                            </tr>
+                            <tr>
+                                <td><strong>المزامنة مع Git</strong></td>
+                                <td>تلقائية ومدمجة</td>
+                                <td>مدعومة عبر Webhooks</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Slide 47 -->
+                <div class="slide" data-notes-index="46" data-exercise-index="8">
+                    <span class="slide-num"><i class="fa-solid fa-circle-play"></i> اليوم الرابع • تمرين عملي</span>
+                    <h2 class="slide-title">تمرين اليوم الرابع: استضافة موقعك الأول</h2>
+                    <ul class="slide-content-list">
+                        <li>رفع وتفعيل موقع ويب حقيقي على خوادم الاستضافة:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre># 1. تأكد من وجود ملف index.html في جذر مستودعك المحلي على جهازك.
+# 2. قم بعمل Commit و Push للمستودع على GitHub للتأكد من تحديث النسخة السحابية.
+# 3. اذهب إلى إعدادات المستودع (Settings) -> ثم اختر قسم Pages.
+# 4. قم باختيار الفرع main والمجلد /root، واضغط على زر Save لتفعيل الموقع.
+# 5. انتظر دقيقة ثم قم بزيارة الرابط الممنوح لك وتأكد من أن الموقع يعمل بكفاءة على الإنترنت!</pre>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Presenter Panel (Right) -->
+        <div class="presenter-panel" id="presenterPanel">
+            <!-- Notes Section -->
+            <div class="panel-section">
+                <div class="panel-section-title">
+                    <i class="fa-solid fa-clipboard-user"></i>
+                    <span>ملحوظات المتحدث (السيناريو المقترح)</span>
+                </div>
+                <div class="notes-content" id="notesContent">
+                    جاري تحميل ملحوظات الشريحة الحالية...
+                </div>
+            </div>
+
+            <!-- Exercise Section -->
+            <div class="panel-section">
+                <div class="panel-section-title">
+                    <i class="fa-solid fa-terminal"></i>
+                    <span>التمرين العملي المصاحب</span>
+                </div>
+                <div class="exercise-box" id="exerciseBox">
+                    جاري تحميل تمرين الشريحة الحالية...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Control Bar (Bottom) -->
+    <div class="control-bar">
+        <div class="shortcut-tip">
+            <span class="key-badge">→</span>
+            <span class="key-badge">←</span>
+            <span>للتنقل بين الشرائح، أو مفتاح المسافة</span>
+            <span class="key-badge">Space</span>
+        </div>
+
+        <!-- Progress Indicator -->
+        <div class="progress-container">
+            <span class="progress-text" id="progressText">1 / 36</span>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressBarFill"></div>
+            </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="action-buttons">
+            <button class="nav-btn" id="prevBtn" disabled>
+                <span>السابق</span>
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button class="nav-btn" id="nextBtn">
+                <i class="fa-solid fa-chevron-right"></i>
+                <span>التالي</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Slides and Presenter Data
+        const speakerNotes = [
+            // Slide 1
+            `السلام عليكم ورحمة الله وبركاته، وأهلاً بكم في هذه الحقيبة التدريبية المركزة والعملية لاحتراف Git و GitHub. في حياتنا كمطورين أو مهندسي برمجيات، واجهنا جميعاً تلك اللحظة الكارثية التي قمنا فيها بتغيير كود يعمل بنجاح، ثم انهار كل شيء ولم نعرف كيف نعود للنسخة المستقرة، أو عندما أرسلنا ملفات المشروع لزميل ليتداخل العمل وتضيع التعديلات.
+            خلال الأيام الثلاثة القادمة، سنضع حداً نهائياً لهذه المشاكل. لن نتعلم فقط الأوامر كطلاسم نكتبها في الشاشة السوداء، بل سنفهم الفلسفة العميقة وراء الأداة، وسنطبق معاً خطوة بخطوة على مشروع حقيقي لكي نتمكن من إدارة أعمالنا ورفعها على السحاب بكل ثقة.`,
+            // Slide 2
+            `دعونا نسأل أنفسنا: قبل اختراع هذه الأنظمة، كيف كنا نحفظ نسخ المشروع؟ كنا نقوم بنسخ المجلد ونسميه Project_v1 ثم Project_v2 ثم Project_final! هذه الطريقة وصفة لكارثة برمجية.
+            نظام التحكم في النسخ أو الـ VCS هو بمثابة كاميرا مراقبة ذكية تسجل أدق التعديلات في مشروعك. إذا قمت اليوم بتغيير كود وتسبب ذلك في مشكلة في النظام، فبضغطة زر واحدة يمكنك السفر عبر الزمن والعودة إلى كود الأمس المستقر. كما أنه يتيح لفريق العمل البرمجة معاً على نفس الملفات وتلقائياً يدمج إبداعاتهم بدون تعارض.`,
+            // Slide 3
+            `أحد أكثر الأخطاء شيوعاً بين المبتدئين هو الاعتقاد بأن Git و GitHub هما شيء واحد. الحقيقة مختلفة تماماً.
+            الـ Git هو برنامج تثبته على حاسوبك الشخصي. يعمل تماماً بدون إنترنت، ويهتم بمراقبة ملفاتك المحلية.
+            أما الـ GitHub فهو منصة سحابية (موقع إنترنت) نستخدمه لرفع مستودعات الـ Git المحلية إلى السحابة، لكي يستطيع زملاؤنا الوصول إليها. تذكر دائماً: يمكنك استخدام Git بدون GitHub، ولكن لا يمكنك استخدام GitHub للاستفادة الكاملة من تتبع النسخ بدون Git.`,
+            // Slide 4
+            `عندما نقول كلمة 'مستودع' أو 'Repository' أو نختصرها بـ 'Repo'، فإننا ببساطة نعني المجلد الخاص بمشروعك (Folder). ولكن ليس مجلداً عادياً، بل هو مجلد تم تفعيل الـ Git بداخله ليصبح تحت الحراسة. 
+            هذا المستودع يمتلك ذاكرة كاملة؛ فهو يعلم بكل ملف تمت إضافته، أو تعديله، أو حذفه منذ بداية المشروع. وينقسم إلى نوعين: محلي على جهازك الشخصي للعمل الفردي، وسحابي على GitHub لكي يراه العالم.`,
+            // Slide 5
+            `الـ Commit هو بمثابة 'حفظ اللعبة' أو 'Save Point' في ألعاب الفيديو. عندما تنهي ميزة معينة في الكود (مثل صفحة تسجيل الدخول)، فإنك تقوم بعمل Commit. 
+            هذه الخطوة تحفظ الكود في حالته الحالية بشكل دائم في تاريخ المشروع. ولكل Commit نقوم بكتابة رسالة توضيحية تشرح ما الذي تغير في هذا الـ Commit. هكذا، إذا عدت إلى الكود بعد سنة، ستقرأ الرسائل وتفهم فوراً متى وكيف تطور مشروعك.`,
+            // Slide 6
+            `تخيل أنك في سوبرماركت، تقوم بالتجول ووضع السلع في عربة التسوق. وضع السلع في العربة لا يعني أنك اشتريتها؛ بل يعني أنك تجهزها للشراء عند المحاسب. 
+            هذه هي 'منطقة التحضير' أو الـ 'Staging Area'. عندما تعدل على 10 ملفات في مشروعك، ولكنك تريد حفظ 3 ملفات فقط تخص ميزة معينة في الـ Commit القادم، فإنك تقوم بنقل هذه الثلاثة فقط إلى الـ Staging Area، ثم تقوم بعمل الـ Commit لها. هذا يفصل عملك ويجعله نظيفاً ومفهوماً.`,
+            // Slide 7
+            `الآن، وقبل أن نلمس لوحة المفاتيح، سنقوم بتمرين ذهني سريع. لدينا ثلاث مناطق في Git: 
+            1. المجلد المحلي (Working Directory): وهو الملف الفعلي الذي نراه ونعدل عليه في محرر الأكواد (VS Code).
+            2. منطقة التحضير (Staging Area): وهي لوحة الانتظار البرمجية.
+            3. المستودع (Repository): وهو الأرشيف التاريخي المحفوظ بـ Commit.
+            إذا قمت بكتابة كود جديد، فهو في المنطقة الأولى. إذا قمت بعمل 'إضافة' (Add)، فإنه ينتقل للمنطقة الثانية. وإذا قمت بعمل 'اعتماد' (Commit)، فإنه يتم حفظه في الأرشيف الثالث. دعونا نتناقش معاً في هذا المخطط قبل الانتقال للتطبيق العملي.`,
+            // Slide 8
+            `حان وقت العمل الفعلي! أول خطوة هي تحميل برنامج Git وتثبيته. التثبيت سهل جداً بالنقر على Next. 
+            بعد انتهاء التثبيت، سنقوم بفتح شاشة الأوامر (Terminal) على جهازنا لتحديد هويتنا البرمجية. لماذا نقوم بذلك؟ لأن Git يسجل اسم كاتب كل تعديل وإيميله، لكي يعرف الفريق من كتب هذا السطر في حال أردنا الاستفسار عن كود معين. سنقوم بكتابة الأوامر الموضحة في الشريحة بدقة.`,
+            // Slide 9
+            `الآن بعد تهيئة جهازنا المحلي، نحتاج لبناء بوابتنا السحابية. سنذهب معاً إلى موقع GitHub.com ونقوم بإنشاء حساب مجاني. 
+            نصيحة هامة: اختر اسم مستخدم بروفيشنال ومعبراً؛ لأن هذا الاسم سيكون جزءاً من رابط سيرتك الذاتية البرمجية، وستراه الشركات والمطورون الآخرون. سنقوم بتسجيل الحساب وتفعيله عبر البريد الإلكتروني.`,
+            // Slide 10
+            `أول أمر حقيقي سنكتبه في شاشة الأوامر هو git init. هذا الأمر نقوم بتشغيله عندما نكون داخل مجلد مشروعنا البرمجي لكي نخبر الـ Git أن يترقب هذا المجلد ويبدأ بحراسته وتتبع ملفاته.
+            بمجرد ضغط Enter، سينشأ مجلد خفي اسمه .git. هذا المجلد يحتوي على كل السحر؛ فهو الأرشيف وقاعدة البيانات التي تسجل التاريخ. لا تقم بحذفه أبداً، وإلا ستفقد تاريخ تعديلات مشروعك بالكامل!`,
+            // Slide 11
+            `في كثير من الأحيان، لن تبدأ مشروعك من الصفر على جهازك، بل ستقوم بالانضمام لفريق لديه مشروع مرفوع بالفعل على GitHub، أو تريد تحميل مشروع مفتوح المصدر للاستفادة منه. 
+            هنا يأتي دور الأمر السحري git clone. نأخذ رابط المشروع من موقع GitHub ونكتب git clone يليه الرابط. سيقوم Git بتحميل المشروع بالكامل على جهازك مع تاريخه البرمجي، ليصبح جاهزاً للعمل والتعديل فوراً.`,
+            // Slide 12
+            `إذا كنت محتاراً ولا تدري ما هي الخطوة القادمة، فالإجابة هي دائماً: اكتب git status. 
+            هذا الأمر يعطيك تقريراً فورياً عن حالة المستودع. سيخبرك بالملفات التي قمت بتعديلها ولم تقم بتحضيرها بعد (باللون الأحمر)، والملفات التي تم وضعها في الـ Staging Area وتنتظر الـ Commit (باللون الأخضر). تعود دائماً على تشغيل هذا الأمر بعد كل تعديل لتتفادى حفظ ملفات غير مرغوب فيها.`,
+            // Slide 13
+            `وصلنا للثنائية الأكثر استخداماً في عالم البرمجة: git add تليها git commit. 
+            أولاً، نستخدم git add . لنقل كل الملفات الجديدة والمعدلة إلى منطقة التحضير (اللون الأخضر). 
+            ثانياً، نكتب git commit -m "الرسالة" لنحفظ هذه التعديلات رسمياً في أرشيف المشروع. احرص أن تكون رسالتك واضحة ومباشرة لتصف ما أنجزته بدقة، مثل 'إصلاح مشكلة تسجيل الدخول' بدلاً من كلمات عشوائية مثل 'abc' أو 'test'.`,
+            // Slide 14
+            `الآن، سنقوم بفتح شاشة الأوامر ونطبق هذا السيناريو الكامل معاً. سنقوم بإنشاء مجلد مشروعنا التجريبي، سنفعّل الـ Git فيه، وسننشئ ملف README.md يمثل واجهة مشروعنا، ثم سنمر بكافة المراحل: الفحص باللون الأحمر، النقل لمنطقة التحضير باللون الأخضر، وأخيراً عمل أول Commit رسمي لنا. سأتابع معكم شاشاتكم للتأكد من خلوها من أي أخطاء ونجاح التجربة الأولى للجميع.`,
+
+            // ==================== DAY 2 NOTES (15-24) ====================
+            // Slide 15
+            `مرحباً بكم في اليوم الثاني من دورتنا. بعد أن تعلمنا بالأمس كيفية إدارة مستودعاتنا محلياً وتتبع ملفاتنا خطوة بخطوة، اليوم سننطلق إلى السحاب! سنتعلم كيف نربط عملنا المحلي بموقع GitHub لكي نتمكن من الاحتفاظ بنسخة احتياطية سحابية آمنة، وكيف نتشارك الكود مع الآخرين، ونتعلم الفروق الدقيقة بين أوامر الرفع والجلب والمزامنة.`,
+            // Slide 16
+            `المستودع البعيد أو الـ Remote Repository هو ببساطة مستودع Git الخاص بمشروعنا ولكنه مستضاف على خادم سحابي مثل GitHub. هو بمثابة المصدر الموحد للحقيقة الذي يجتمع حوله كل أعضاء الفريق. كل شخص لديه نسخة محلية، ولكن الجميع يدفع تعديلاته إلى هذا المستودع البعيد ليتم دمجها ومزامنتها.`,
+            // Slide 17
+            `لكي نربط مستودعنا المحلي بمستودع سحابي فارغ أنشأناه على GitHub، نستخدم الأمر git remote add origin متبوعاً برابط المستودع. كلمة origin هي الاسم الافتراضي الشائع للمستودع البعيد، ويمكنك تغييرها ولكن يفضل الإبقاء عليها. ولكي نتأكد من نجاح الاتصال نكتب git remote -v والذي يعرض لنا عناوين الرفع والجلب المرتبطة بالمستودع.`,
+            // Slide 18
+            `بعد ربط المشروع، نريد رفع تعديلاتنا أو الـ Commits المحلية إلى السحاب. نستخدم الأمر git push. في المرة الأولى، نستخدم الخيار -u origin main (أو master) لتحديد الفرع الافتراضي وتثبيته كمرجع. في المرات القادمة، سيكفي كتابة git push فقط ليرفع التعديلات فوراً إلى GitHub.`,
+            // Slide 19
+            `عندما يقوم زميلك برفع تعديلات على GitHub وتريد جلبها لجهازك، لديك خياران. الأول هو git fetch والذي يجلب معلومات التغييرات فقط دون دمجها في كودك الحالي، مما يتيح لك مراجعتها أولاً. والثاني هو git pull وهو الأمر الأكثر استخداماً، ويقوم بجلب التعديلات ودمجها مباشرة في ملفاتك المحلية تلقائياً. تذكر: git pull هو عبارة عن git fetch متبوعاً بـ git merge.`,
+            // Slide 20
+            `دعونا نطبق هذا عملياً على مشروع VS Code. سنقوم بتهيئة المستودع محلياً، ثم سنذهب إلى GitHub وننشئ مستودعاً جديداً، وسننسخ رابطه وننفذ الأوامر الثلاثة الذهبية: ربط المستودع البعيد، ثم إعداد الفرع الافتراضي، ثم دفع الكود لأول مرة. سأطبق هذا أمامكم خطوة بخطوة لضمان نجاح الرفع لجميع المجموعات.`,
+            // Slide 21
+            `دورة العمل اليومية للمطور تتلخص في هذه الدورة الدائرية: تبدأ بجلب أحدث تعديلات زملائك عبر git pull، ثم تكتب كودك وتعدله محلياً، تفحص الحالة بـ git status، تضيف التعديلات بـ git add، تحفظها بـ git commit، وأخيراً ترفعها للفريق بـ git push. تكرار هذه الدورة يحافظ على كودك محدثاً وآمناً على السحاب.`,
+            // Slide 22
+            `عندما يتعامل المطور مع GitHub، ستحتاج للتحقق من هويتك لتمنع الآخرين من التعديل على مستودعك. هناك طريقتان: HTTPS وهي الأسهل وتتطلب رمز وصول شخصي (Personal Access Token) بدلاً من كلمة المرور العادية. والطريقة الثانية والأكثر احترافية وأماناً هي SSH، حيث تنشئ مفتاحين (عام وخاص) وتضع المفتاح العام في إعدادات GitHub، ليتم التعرف على جهازك تلقائياً دون طلب كلمة مرور في كل مرة.`,
+            // Slide 23
+            `واجهة موقع GitHub ليست مجرد مخزن ملفات، بل هي أداة إدارة متكاملة. عندما تفتح مستودعك على الموقع، يمكنك النقر على Commits لرؤية سجل تاريخي لكل تغيير بالوقت والرسالة وصاحب التعديل. كما يمكنك مقارنة التعديلات سطر بوسطر لمعرفة ما تمت إضافته باللون الأخضر وما تم حذفه باللون الأحمر.`,
+            // Slide 24
+            `تمريننا لليوم الثاني سيكون ممتعاً وعملياً جداً. ستقومون بإنشاء مستودع سحابي على حساباتكم في GitHub باسم VS Code-cloud، وربطه بمشروعكم المحلي، ثم دفع الملفات وتعديلها محلياً، ورفع التعديل الجديد، والتأكد من ظهوره وتحديثه في واجهة GitHub السحابية.`,
+
+            // ==================== DAY 3 NOTES (25-36) ====================
+            // Slide 25
+            `أهلاً بكم في اليوم الثالث والأخير. اليوم هو ذروة الدورة، حيث سننتقل من العمل الفردي إلى بيئة العمل الجماعي الاحترافي داخل فرق التطوير الكبيرة. سنتعلم كيف يمكن لعدة مبرمجين بناء ميزات مختلفة للمشروع في نفس الوقت دون أن يفسد كود أحدهم كود الآخر، وكيف يراجعون أكواد بعضهم البعض، وكيف يحلون المشكلة الشهيرة: تعارضات الدمج (Merge Conflicts).`,
+            // Slide 26
+            `الفروع أو الـ Branches هي واحدة من أقوى ميزات Git. تخيل أن مشروعك هو شجرة كبيرة بجذع رئيسي يسمى main أو master. إذا أردت إضافة ميزة جديدة (مثل نظام الدفع الإلكتروني)، بدلاً من التعديل على الجذع الرئيسي وتعريض المشروع للانهيار، يمكنك إنشاء 'فرع' جانبي والعمل فيه بأمان تام. بمجرد انتهاء الميزة واختبارها بنجاح، نقوم بدمجها مجدداً في الجذع الرئيسي.`,
+            // Slide 27
+            `لإدارة الفروع نستخدم أوامر بسيطة: git branch لعرض الفروع الحالية، أو git branch branch_name لإنشاء فرع جديد. وللانتقال إلى الفرع الجديد نستخدم git checkout branch_name (أو الأمر الأحدث git switch). ويمكنك اختصار الخطوتين في أمر واحد: git checkout -b branch_name لإنشاء الفرع والانتقال إليه مباشرة.`,
+            // Slide 28
+            `بمجرد إتمام العمل على الفرع الجانبي، نريد دمج أكواده في الفرع الرئيسي (main). الخطوة الأولى هي الانتقال للفرع الرئيسي أولاً عبر git checkout main، ثم تشغيل أمر الدمج git merge branch_name. سيقوم Git تلقائياً بجلب التعديلات ودمجها بسلاسة.`,
+            // Slide 29
+            `لكن ماذا لو قام مطوران بتعديل نفس السطر في نفس الملف في نفس الوقت؟ هنا يقف Git حائراً ولا يستطيع اتخاذ القرار نيابة عنك لكي لا يحذف كود أحدكما. يسمى هذا 'تعارض الدمج' أو 'Merge Conflict'. يقوم Git بتعطيل عملية الدمج مؤقتاً ويضع علامات تحذيرية خاصة داخل الملف، طالباً منك التدخل كبشري لاختيار الكود الصحيح.`,
+            // Slide 30
+            `لحل التعارض، نفتح الملف المتأثر في محرر الأكواد (مثل VS Code). سنشاهد علامات مثل HEAD (تعديلك الحالي) و الفاصل و اسم الفرع الآخر. نقوم بمراجعة الكودين، ونختار إبقاء أحدهما أو دمجهما معاً، ثم نحذف العلامات التحذيرية، ونحفظ الملف، ثم نكتب git add يليه git commit لنعلن انتهاء الأزمة بنجاح.`,
+            // Slide 31
+            `في المشاريع الاحترافية، لا نقوم بدمج الفروع مباشرة على أجهزتنا المحلية. بل نرفع الفرع الجانبي إلى GitHub ونقوم بفتح 'طلب سحب' أو 'Pull Request (PR)'. الـ PR هو بمثابة دعوة موجهة لزملائك في الفريق لكي يراجعوا الكود الذي كتبته، ويقترحوا تعديلات، ويوافقوا عليه قبل دمج رسمياً في الفرع الرئيسي.`,
+            // Slide 32
+            `مراجعة الكود أو الـ Code Review على GitHub هي صمام الأمان لجودة البرمجيات. يمكن للمطورين الآخرين ترك تعليقات على سطور معينة من كودك، ومناقشة الحلول البرمجية، وطلب تعديلات. بمجرد أن يحصل الـ PR على الموافقات المطلوبة، يمكن دمج الكود بضغطة زر وبثقة تامة.`,
+            // Slide 33
+            `لتنظيم العمل البرمجي، يوفر GitHub أدوات ممتازة لإدارة المهام. الـ Issues تُسخدم لتسجيل المشاكل، أو اقتراح ميزات جديدة. والـ Projects توفر لوحة عمل رشيقة (Kanban Board) تحتوي على أعمدة لمتابعة سير المهام وتوزيعها على أعضاء الفريق ومراقبة تقدم المشروع.`,
+            // Slide 34
+            `لنسير في الاتجاه الصحيح دائماً، هناك أفضل الممارسات التي يتبعها المحترفون: أولاً، اعمل Commit بانتظام لمهام صغيرة ومحددة. ثانياً، اكتب رسائل Commit معبرة وواضحة. ثالثاً، لا تعدل مباشرة على الفرع الرئيسي main. رابعاً، اسحب أحدث التعديلات دائماً قبل أن تبدأ العمل لتفادي التعارضات. وخامساً، راجع كود زملائك باحترام واحترافية.`,
+            // Slide 35
+            `بهذا نكون قد وصلنا لختام دورتنا المكثفة. لقد تعلمنا في 4 أيام كيف نتحول من مطورين محليين يعملون في عزلة وفوضى ملفات، إلى مهندسي برمجيات محترفين يديرون مشاريعهم سحابياً ويتعاونون بكفاءة عالية داخل فرق عمل برمجية. تذكروا أن الممارسة المستمرة هي مفتاح التميز في أدوات التحكم في النسخ.`,
+            // Slide 36
+            `تمرين اليوم الثالث هو ذروة العمل الجماعي. ستقومون بالعمل في مجموعات ثنائية. أحدكم سيقوم بإنشاء مستودع ويدعو الآخر كمساهم. ستقومون بإنشاء فروع مختلفة، وتعديل نفس الملف لإحداث تعارض دمج مقصود، ثم ستقومون بحل التعارض معاً، ورفع التعديل عبر Pull Request ومراجعته ودمجه على GitHub.`,
+            // Slide 37
+            `أهلاً بكم في الدرس الرابع والأخير من دورتنا. حتى الآن، تعلمنا كيف ننشئ المستودعات ونستخدم Git محلياً لتتبع التعديلات خطوة بخطوة، ثم كيفية مزامنة عملنا سحابياً عبر منصة GitHub لمشاركته والتعاون مع الزملاء. لكن، يظل كود موقعك أو تطبيقك مجرد نصوص برمجية يراها المبرمجون فقط على موقع GitHub. اليوم، سنتعلم كيف نقوم بنشر هذا الكود وتفعيله ليعمل كموقع حقيقي على الإنترنت، بحيث يستطيع أي شخص في العالم زيارته وتجربته بمجرد النقر على رابط. سنتناول خيارين أساسيين: الأول هو GitHub Pages المجاني والبسيط للمواقع الثابتة، والثاني هو استضافة Hostinger الاحترافية والمدفوعة التي تدعم قواعد البيانات والمواقع الديناميكية.`,
+            // Slide 38
+            `قبل أن نبدأ برفع مشاريعنا، يجب أن نفهم أولاً ما هي الاستضافة. ببساطة، الاستضافة هي حجز مساحة على جهاز كمبيوتر ضخم يعمل باستمرار دون انقطاع ويسمى 'الخادم' أو 'الserver'. عندما يكتب أي شخص رابط موقعك، يقوم المتصفح بالاتصال بهذا الخادم وجلب ملفات الموقع لعرضها. وتنقسم المواقع إلى نوعين: مواقع ثابتة (Static) وهي التي تتكون من ملفات فرونت إند فقط ولا تحتاج لمعالجة خلفية، ومواقع ديناميكية (Dynamic) مثل فيسبوك أو المتاجر الإلكترونية التي تتغير محتوياتها بناءً على المستخدم وتحتاج لقاعدة بيانات وخادم نشط.`,
+            // Slide 39
+            `الخيار الأول والأنسب لرفع المشاريع التجريبية أو معارض الأعمال الشخصية (Portfolio) هو GitHub Pages. هذه الخدمة مجانية تماماً وبدون أي حدود استهلاك للمرور. الشرط الأساسي هنا هو أن يكون موقعك ثابتاً (Static). بمجرد تفعيل هذه الميزة، ستقوم GitHub بتحويل ملفات مشروعك إلى موقع ويب حي وتمنحك رابطاً آمناً يبدأ بـ HTTPS مجاناً لتشاركه مع أصحاب العمل أو أصدقائك وتضعه في سيرتك الذاتية.`,
+            // Slide 40
+            `تفعيل الموقع على GitHub Pages بسيط للغاية ولا يتطلب سوى ثوانٍ معدودة. أولاً، يجب أن تتأكد من أن ملف الصفحة الرئيسية لمشروعك يسمى index.html ويقع في المجلد الرئيسي (Root). بعد ذلك، تتوجه إلى إعدادات المستودع على GitHub، وتختار Pages من القائمة الجانبية، ثم تحدد الفرع الذي يحتوي على الكود المستقر (غالباً main)، وتضغط Save. سيقوم نظام GitHub تلقائياً ببناء الموقع ونشره في غضون دقيقة.`,
+            // Slide 41
+            `بعد الضغط على Save، يبدأ GitHub في الخلفية بتجميع ونشر موقعك. يمكنك مراقبة هذه العملية بالذهاب إلى تبويب Actions، حيث سترى دائرة خضراء تشير إلى نجاح النشر. من الميزات الرائعة هنا هي المزامنة التلقائية؛ ففي المستقبل، إذا قمت بتعديل سطر كود واحد في جهازك محلياً وعملت Commit و Push، سيقوم GitHub بتحديث موقعك الحي على الإنترنت تلقائياً خلال ثوانٍ.`,
+            // Slide 42
+            `إذا كنت تريد إضفاء طابع احترافي كامل على موقعك المستضاف في GitHub Pages، يمكنك شراء نطاق مخصص (Domain Name) من شركات مثل GoDaddy وربطه بـ GitHub. الخطوات بسيطة: تدخل النطاق في إعدادات GitHub Pages، ثم تذهب للوحة تحكم النطاق الذي اشتريته وتضيف سجلات الـ DNS (سواء CNAME أو A records) لتوجه الزوار إلى خوادم GitHub. هكذا سيفتح موقعك بنطاقك الخاص وبشكل احترافي تماماً.`,
+            // Slide 43
+            `وننتقل الآن إلى الاستضافة المدفوعة والاحترافية عبر شركة Hostinger. إذا كان موقعك يحتوي على نظام تسجيل دخول، أو قاعدة بيانات لحفظ معلومات المستخدمين، أو مبنياً بلغات مثل PHP أو Node.js، فلن تتمكن من استخدام GitHub Pages المجانية، وستحتاج لاستضافة مثل Hostinger. توفر Hostinger لوحة تحكم ممتازة تسمى hPanel، تتيح لك إدارة كل شيء من ملفات، وقواعد بيانات، ونسخ احتياطي، وتدعم الرفع اليدوي والرفع التلقائي عبر Git.`,
+            // Slide 44
+            `الطريقة التقليدية والأبسط للرفع إلى Hostinger هي استخدام 'مدير الملفات' أو File Manager المدمج في لوحة التحكم. أولاً، نقوم بجمع ملفات مشروعنا (إذا كان مشروع React أو Flutter Web نقوم بعمل Build له أولاً)، ثم نضغطها في ملف ZIP واحد. ندخل إلى File Manager في Hostinger، ونفتح مجلد public_html (وهو المجلد الرئيسي الذي يراه الزوار)، ونرفع الملف المضغوط هناك ونقوم بفك الضغط. سيصبح موقعك متاحاً للجميع فوراً.`,
+            // Slide 45
+            `بدلاً من رفع الملفات يدوياً في كل مرة تعدل فيها الكود، تتيح لك Hostinger ربط الاستضافة بمستودع GitHub مباشرة. تدخل إلى قسم Git في لوحة hPanel، وتضع رابط مستودعك، وتقوم بجلبه. والأجمل من ذلك هو إمكانية إعداد Webhook؛ وهو عبارة عن رابط تنسخه وتضعه في إعدادات GitHub، وظيفته إخبار Hostinger بوجود تحديث جديد بمجرد قيامك بعمل git push، ليقوم خادم Hostinger بجلب الكود الجديد وتحديث الموقع تلقائياً على الإنترنت بدون أي تدخل يدوي منك!`,
+            // Slide 46
+            `لتلخيص ما تعلمناه اليوم: إذا كان لديك مشروع ثابت مثل معرض أعمالك الشخصي أو موقع تعريفي بسيط، فخيارك الأمثل والمجاني هو GitHub Pages. أما إذا كان لديك مشروع تجاري، أو متجر إلكتروني، أو تطبيق يحتاج لقاعدة بيانات وخادم نشط، فستلجأ لاستضافة مدفوعة مثل Hostinger. ونرى هنا في هذا الجدول مقارنة سريعة ومختصرة بين كلا الخدمتين من ناحية التكلفة ونوع المواقع التي يمكن رفعها ودعم قواعد البيانات والمزامنة مع Git.`,
+            // Slide 47
+            `تمرين اليوم الرابع والأخير هو تفعيل GitHub Pages على المستودع الذي أنشأناه بالأمس ورفع موقعنا التجريبي عليه والتأكد من عمل الرابط ومشاركته مع زملائنا في الدورة. سنمر بالخطوات العملية: التأكد من وجود ملف index.html في جذر مستودعك، عمل commit و push، ثم تفعيل الخدمة من Settings -> Pages والانتظار حتى اكتمال البناء وزيارة الرابط ومشاركته. بالتوفيق لكم جميعاً في رحلتكم البرمجية الرائعة!`
+        ];
+
+        const exercises = [
+            // Index 0: Day 1 Intro
+            {
+                title: "مقدمة الساعة الأولى",
+                steps: [
+                    "فهم واستيعاب دورة التحكم في النسخ.",
+                    "التركيز على الفروقات الأساسية بين الأداة المحلية والموقع السحابي.",
+                    "المناقشة مع المدرب حول تجاربك السابقة مع ضياع الملفات."
+                ]
+            },
+            // Index 1: Day 1 H1 Diagram Exercise
+            {
+                title: "تمرين الساعة الأولى: التفكير مثل Git",
+                steps: [
+                    "تخيل أنك قمت بإضافة ملف جديد للمجلد. ما هي حالته البرمجية الآن؟",
+                    "كيف تقوم بنقله نظرياً إلى منطقة التحضير؟",
+                    "ما هي أهمية كتابة رسالة Commit واضحة للفريق البرمجي؟"
+                ]
+            },
+            // Index 2: Day 1 H2 First Commit
+            {
+                title: "تمرين الساعة الثانية: أول مستودع حقيقي",
+                steps: [
+                    "افتح سطر الأوامر (PowerShell أو Terminal) في حاسوبك.",
+                    "قم بإنشاء مجلد جديد باسم git-test ودخوله.",
+                    "قم بتشغيل الأمر git init لتفعيل تتبع الأداة.",
+                    "أنشئ ملفاً جديداً باسم notes.txt واكتب بداخله أهدافك من الدورة.",
+                    "اكتب git status لمراقبة تغير الحالة باللون الأحمر.",
+                    "اكتب git add notes.txt لنقله لمنطقة التحضير والتأكد من تحوله للأخضر.",
+                    "قم بعمل أول Commit رسمي محلي باستخدام git commit -m 'Initial commit: Add course goals'."
+                ]
+            },
+            // Index 3: Day 2 Generic
+            {
+                title: "تمرين الساعة الأولى: الربط السحابي ومفاهيم المزامنة",
+                steps: [
+                    "تعلم كيفية تتبع اتصالاتك البرمجية مع السحاب.",
+                    "التعرف على الفروق بين أوامر الجلب Pull وأوامر الاستعلام Fetch.",
+                    "تجهيز المستودعات المحلية للربط مع GitHub."
+                ]
+            },
+            // Index 4: Day 2 Cloud push
+            {
+                title: "تمرين الساعة الثانية: المزامنة السحابية للملفات",
+                steps: [
+                    "أنشئ مستودعاً سحابياً عاماً (Public) على GitHub باسم VS Code-cloud.",
+                    "اربط مستودعك المحلي به باستخدام git remote add.",
+                    "ارفع ملفاتك ونسخ الـ PDFs لمستودع GitHub باستخدام git push -u origin main.",
+                    "قم بتعديل ملف نصي محلياً واحفظ التعديل بـ Add ثم Commit.",
+                    "ارفع الملف المعدل بـ git push وتأكد من ظهوره وتحديثه على موقع GitHub."
+                ]
+            },
+            // Index 5: Day 3 Generic
+            {
+                title: "تمارين بيئات العمل الجماعية والفروع",
+                steps: [
+                    "التعرف على كيفية الانتقال والتبديل بين الفروع البرمجية بأمان.",
+                    "ملاحظة انعكاس تغيير الفروع على ملفاتك المحلية مباشرة.",
+                    "تطبيق عملي لأوامر الدمج Merge محلياً على جهازك."
+                ]
+            },
+            // Index 6: Day 3 Conflict Resolution
+            {
+                title: "تمرين اليوم الثالث: العمل الجماعي والتعارض وحله",
+                steps: [
+                    "العمل في مجموعات ثنائية (مبرمج أ ومبرمج ب).",
+                    "مبرمج (أ) يدعو مبرمج (ب) كمساهم (Collaborator) في مستودع GitHub.",
+                    "مبرمج (ب) يستنسخ المستودع على جهازه.",
+                    "يعدل المبرمجان على نفس الملف ونفس السطر في وقت واحد محلياً.",
+                    "يرفع مبرمج (أ) بنجاح، ثم يحاول مبرمج (ب) الرفع فيرفض النظام.",
+                    "يقوم مبرمج (ب) بعمل git pull ليحدث تعارض الدمج (Merge Conflict).",
+                    "يقوم مبرمج (ب) بفتح الملف وحل التعارض في VS Code يدويًا، وحذف العلامات التحذيرية.",
+                    "يحفظ مبرمج (ب) الملف وينفذ: git add . ثم git commit و git push ليعيد المستودع لحالة الاستقرار."
+                ]
+            },
+            // Index 7: Day 4 Generic
+            {
+                title: "تمرين اليوم الرابع: الرفع والاستضافة السحابية",
+                steps: [
+                    "التعرف على الفرق بين الاستضافة المجانية والمدفوعة.",
+                    "الاستعداد لنشر مشروعك البرمجي الأول على الإنترنت.",
+                    "استيعاب خطوات ربط النطاقات DNS وسجلات CNAME."
+                ]
+            },
+            // Index 8: Day 4 Deploy Exercise
+            {
+                title: "تمرين اليوم الرابع: تفعيل GitHub Pages لموقعك",
+                steps: [
+                    "تأكد من وجود ملف index.html في جذر مستودعك المحلي على جهازك.",
+                    "قم بعمل Commit و Push للمستودع على GitHub لضمان مزامنة كودك.",
+                    "اذهب إلى إعدادات المستودع (Settings) ثم اختر قسم Pages.",
+                    "تحت قسم Build and deployment، حدد الفرع main والمجلد /root ثم اضغط Save.",
+                    "انتظر دقيقة ثم قم بزيارة رابط موقعك الحي وتجربته ومشاركته للتأكد من نجاح الرفع."
+                ]
+            }
+        ];
+
+        // State Management
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressText = document.getElementById('progressText');
+        const progressBarFill = document.getElementById('progressBarFill');
+        const notesContent = document.getElementById('notesContent');
+        const exerciseBox = document.getElementById('exerciseBox');
+        const mainGrid = document.getElementById('mainGrid');
+        const toggleNotesBtn = document.getElementById('toggleNotes');
+        const toggleText = document.getElementById('toggleText');
+        const daySelector = document.getElementById('daySelector');
+
+        // Initial render
+        updateSlideView();
+
+        // Slide navigation functions
+        function goToSlide(index) {
+            if (index >= 0 && index < slides.length) {
+                // Remove active classes
+                slides[currentSlideIndex].classList.remove('active');
+                
+                // Set new index
+                currentSlideIndex = index;
+                
+                // Add active class
+                slides[currentSlideIndex].classList.add('active');
+                
+                updateSlideView();
+            }
+        }
+
+        function updateSlideView() {
+            // Disable/Enable buttons
+            prevBtn.disabled = currentSlideIndex === 0;
+            nextBtn.disabled = currentSlideIndex === slides.length - 1;
+
+            // Update progress
+            const progressPercent = ((currentSlideIndex + 1) / slides.length) * 100;
+            progressBarFill.style.width = `${progressPercent}%`;
+            progressText.innerText = `${currentSlideIndex + 1} / ${slides.length}`;
+
+            // Get current slide details
+            const activeSlide = slides[currentSlideIndex];
+            const notesIndex = parseInt(activeSlide.getAttribute('data-notes-index'));
+            const exerciseIndex = parseInt(activeSlide.getAttribute('data-exercise-index'));
+
+            // Update Speaker Notes
+            notesContent.innerHTML = `<p>${speakerNotes[notesIndex]}</p>`;
+
+            // Update Exercise Box
+            const ex = exercises[exerciseIndex];
+            let stepsHtml = '';
+            ex.steps.forEach(step => {
+                stepsHtml += `<li>${step}</li>`;
+            });
+
+            exerciseBox.innerHTML = `
+                <div class="exercise-title">
+                    <i class="fa-solid fa-tasks"></i>
+                    <span>${ex.title}</span>
+                </div>
+                <ul class="exercise-steps">
+                    ${stepsHtml}
+                </ul>
+            `;
+
+            // Update Day Selector dropdown based on current slide index
+            if (currentSlideIndex < 14) {
+                daySelector.value = "0";
+            } else if (currentSlideIndex < 24) {
+                daySelector.value = "14";
+            } else if (currentSlideIndex < 36) {
+                daySelector.value = "24";
+            } else {
+                daySelector.value = "36";
+            }
+
+            // Custom UI interactions for the diagram slide
+            if (currentSlideIndex === 6) {
+                document.getElementById('dn-working').classList.add('active-node');
+                document.getElementById('dn-stage').classList.remove('active-node');
+                document.getElementById('dn-repo').classList.remove('active-node');
+
+                setTimeout(() => {
+                    if (currentSlideIndex === 6) {
+                        document.getElementById('dn-working').classList.remove('active-node');
+                        document.getElementById('dn-stage').classList.add('active-node');
+                    }
+                }, 2000);
+
+                setTimeout(() => {
+                    if (currentSlideIndex === 6) {
+                        document.getElementById('dn-stage').classList.remove('active-node');
+                        document.getElementById('dn-repo').classList.add('active-node');
+                    }
+                }, 4000);
+            }
+        }
+
+        // Dropdown Day Selector Navigation
+        daySelector.addEventListener('change', (e) => {
+            goToSlide(parseInt(e.target.value));
+        });
+
+        // Navigation Handlers
+        prevBtn.addEventListener('click', () => goToSlide(currentSlideIndex - 1));
+        nextBtn.addEventListener('click', () => goToSlide(currentSlideIndex + 1));
+
+        // Keyboard Handlers
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                goToSlide(currentSlideIndex + 1);
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                goToSlide(currentSlideIndex - 1);
+            }
+        });
+
+        // Presenter panel toggle
+        toggleNotesBtn.addEventListener('click', () => {
+            const isFull = mainGrid.classList.toggle('fullscreen-slide');
+            if (isFull) {
+                toggleText.innerText = 'عرض لوحة المتحدث';
+                toggleNotesBtn.innerHTML = `<i class="fa-solid fa-eye"></i> <span id="toggleText">عرض لوحة المتحدث</span>`;
+            } else {
+                toggleText.innerText = 'إخفاء لوحة المتحدث';
+                toggleNotesBtn.innerHTML = `<i class="fa-solid fa-chalkboard-user"></i> <span id="toggleText">إخفاء لوحة المتحدث</span>`;
+            }
+        });
+
+        // Copy Code utility
+        function copyCode(btn) {
+            const pre = btn.nextElementSibling;
+            navigator.clipboard.writeText(pre.innerText).then(() => {
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = `<i class="fa-solid fa-check" style="color: var(--accent-cyan);"></i> copied!`;
+                btn.style.borderColor = 'var(--accent-cyan)';
+                setTimeout(() => {
+                    btn.innerHTML = originalHtml;
+                    btn.style.borderColor = 'var(--border-glass)';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

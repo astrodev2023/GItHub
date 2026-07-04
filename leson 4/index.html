@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دورة Git & GitHub الاحترافية - الدرس الرابع</title>
+    <!-- Google Fonts: Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #111827;
+            --bg-glass: rgba(17, 24, 39, 0.7);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --accent-git: #f05032;
+            --accent-github: #4f46e5;
+            --accent-cyan: #06b6d4;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --shadow-glow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background-image: 
+                radial-gradient(at 10% 20%, rgba(240, 80, 50, 0.05) 0px, transparent 50%),
+                radial-gradient(at 90% 10%, rgba(79, 70, 229, 0.05) 0px, transparent 50%),
+                radial-gradient(at 50% 80%, rgba(6, 182, 212, 0.03) 0px, transparent 50%);
+        }
+
+        /* Top Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: rgba(11, 15, 25, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-glass);
+            z-index: 10;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-area i {
+            font-size: 1.8rem;
+            color: var(--accent-cyan);
+        }
+
+        .logo-area h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--text-main), var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Main Grid Area */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            flex-grow: 1;
+            height: calc(100vh - 65px);
+        }
+
+        /* Slide Viewer */
+        .slide-container {
+            position: relative;
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: rgba(17, 24, 39, 0.3);
+            overflow: hidden;
+        }
+
+        .slide-wrapper {
+            width: 100%;
+            max-width: 800px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .slide {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .slide-num {
+            font-size: 0.9rem;
+            color: var(--accent-cyan);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .slide-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 2rem;
+            line-height: 1.3;
+            position: relative;
+            display: inline-block;
+        }
+
+        .slide-title::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            right: 0;
+            width: 60px;
+            height: 4px;
+            background: var(--accent-cyan);
+            border-radius: 2px;
+        }
+
+        .slide-content-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .slide-content-list li {
+            font-size: 1.15rem;
+            line-height: 1.7;
+            color: #d1d5db;
+            position: relative;
+            padding-right: 2.2rem;
+        }
+
+        .slide-content-list li i {
+            position: absolute;
+            right: 0;
+            top: 0.3rem;
+            color: var(--accent-cyan);
+            font-size: 1rem;
+        }
+
+        .slide-content-list li strong {
+            color: #ffffff;
+        }
+
+        /* Slide Code Box */
+        .code-box {
+            background: #0d1117;
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+            position: relative;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .code-box pre {
+            color: #c9d1d9;
+            font-family: 'Consolas', 'Courier New', Courier, monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: var(--text-muted);
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        /* Comparative Table */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .comparison-table th, .comparison-table td {
+            padding: 12px 16px;
+            text-align: right;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .comparison-table th {
+            background: rgba(6, 182, 212, 0.1);
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .comparison-table td strong {
+            color: var(--accent-cyan);
+        }
+
+        /* Control Bar (Bottom) */
+        .control-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: rgba(11, 15, 25, 0.85);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border-glass);
+            z-index: 10;
+        }
+
+        .shortcut-tip {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .key-badge {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border-glass);
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            width: 300px;
+        }
+
+        .progress-text {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            min-width: 45px;
+        }
+
+        .progress-bar-bg {
+            flex-grow: 1;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-github));
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: var(--text-main);
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+            color: #000000;
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.4);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* Custom alert styles inside slides */
+        .info-alert {
+            background: rgba(6, 182, 212, 0.08);
+            border-right: 4px solid var(--accent-cyan);
+            padding: 1rem;
+            border-radius: 0 8px 8px 0;
+            margin-top: 1rem;
+            font-size: 1.05rem;
+            color: #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="logo-area">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <h1>احتراف الرفع والاستضافة • الدرس الرابع</h1>
+        </div>
+        <div style="font-size: 0.95rem; color: var(--text-muted); font-weight: 500;">
+            دورة Git & GitHub الاحترافية المتكاملة
+        </div>
+    </header>
+
+    <!-- Workspace Grid -->
+    <div class="workspace-grid">
+        <!-- Slide Viewer -->
+        <div class="slide-container">
+            <div class="slide-wrapper">
+
+                <!-- Slide 1 -->
+                <div class="slide active">
+                    <span class="slide-num"><i class="fa-solid fa-graduation-cap"></i> الدرس الرابع • مقدمة</span>
+                    <h2 class="slide-title">الدرس الرابع: رفع واستضافة المشاريع البرمجية</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-globe"></i> <strong>الخروج للإنترنت:</strong> نقل مشاريعك البرمجية من جهازك المحلي لتصبح متاحة للعالم.</li>
+                        <li><i class="fa-solid fa-rocket"></i> <strong>بناء معرض أعمالك:</strong> نشر مشاريعك كصفحات ويب حية يعاينها أصحاب العمل فوراً.</li>
+                        <li><i class="fa-solid fa-gift"></i> <strong>الاستضافة المجانية:</strong> الاستفادة من خدمة GitHub Pages للمواقع الثابتة.</li>
+                        <li><i class="fa-solid fa-server"></i> <strong>الاستضافة الاحترافية:</strong> استضافة المواقع الديناميكية وقواعد البيانات عبر Hostinger.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 2 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-circle-question"></i> الدرس الرابع • مفاهيم</span>
+                    <h2 class="slide-title">ما هي استضافة المواقع؟ (Web Hosting)</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-server"></i> <strong>مفهوم الاستضافة:</strong> وضع ملفات موقعك على خادم (Server) متصل بالإنترنت طوال الوقت لكي يصل إليه الزوار.</li>
+                        <li><i class="fa-solid fa-code"></i> <strong>المواقع الثابتة (Static Sites):</strong> تتكون من ملفات HTML/CSS/JS فقط وتُعرض للكل بنفس الطريقة دون الحاجة لقاعدة بيانات.</li>
+                        <li><i class="fa-solid fa-database"></i> <strong>المواقع الديناميكية (Dynamic Sites):</strong> مواقع تتغير بياناتها لكل مستخدم وتتطلب خادم تشغيل (مثل PHP/Node.js) وقاعدة بيانات.</li>
+                    </ul>
+                    <div class="info-alert">
+                        <i class="fa-solid fa-circle-info"></i> الاستضافة قد تكون مجانية ومحدودة لملفات الويب الثابتة، أو مدفوعة بميزات متكاملة للمواقع التفاعلية الكبيرة.
+                    </div>
+                </div>
+
+                <!-- Slide 3 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-bolt"></i> الدرس الرابع • GitHub Pages</span>
+                    <h2 class="slide-title">البوابة المجانية: GitHub Pages</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-tags"></i> <strong>استضافة مدمجة:</strong> خدمة تقدمها GitHub مجاناً لاستضافة المواقع الثابتة مباشرة من مستودعك.</li>
+                        <li><i class="fa-solid fa-check-double"></i> <strong>الدعم الفني:</strong> تدعم ملفات الويب القياسية (أو Flutter Web و React/Vue بعد بنائها وتصديرها).</li>
+                        <li><i class="fa-solid fa-lock"></i> <strong>شهادة الأمان SSL:</strong> توفر اتصالاً آمناً (HTTPS) بموقعك تلقائياً وبدون أي رسوم إضافية.</li>
+                        <li><i class="fa-solid fa-link"></i> <strong>الرابط الافتراضي:</strong> يظهر موقعك على الرابط التالي:
+                            <br><code style="color: var(--accent-cyan); font-size: 1.1rem; padding-right: 1.5rem;">https://username.github.io/repo-name/</code>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Slide 4 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-list-numeric"></i> الدرس الرابع • خطوات عمل</span>
+                    <h2 class="slide-title">خطوات رفع الموقع على GitHub Pages</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-1"></i> تأكد من وجود ملف <strong>index.html</strong> في المجلد الرئيسي لمستودعك على GitHub.</li>
+                        <li><i class="fa-solid fa-2"></i> توجه إلى صفحة المستودع على GitHub، ثم اضغط على زر الإعدادات <strong>Settings</strong>.</li>
+                        <li><i class="fa-solid fa-3"></i> من القائمة الجانبية اليسرى، اختر قسم <strong>Pages</strong>.</li>
+                        <li><i class="fa-solid fa-4"></i> تحت قسم Build and deployment، حدد الفرع المستهدف (غالباً <strong>main</strong> أو master).</li>
+                        <li><i class="fa-solid fa-5"></i> اختر المجلد الرئيسي <strong>/ (root)</strong> ثم اضغط على زر الحفظ <strong>Save</strong>.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 5 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-circle-notch animate-spin"></i> الدرس الرابع • المزامنة</span>
+                    <h2 class="slide-title">متابعة النشر والتحديث التلقائي</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-square-poll-horizontal"></i> <strong>مراقبة البناء (GitHub Actions):</strong> يمكنك التوجه لتبويب Actions لمشاهدة بناء ونشر موقعك مباشرة.</li>
+                        <li><i class="fa-solid fa-globe"></i> <strong>العنوان النشط:</strong> بمجرد اكتمال البناء، ستجد رابط موقعك الحي معروضاً في أعلى صفحة Pages.</li>
+                        <li><i class="fa-solid fa-sync"></i> <strong>التحديث التلقائي المستمر:</strong> بمجرد دفع أي تعديل جديد عبر:
+                            <br><code style="color: var(--accent-cyan); padding-right: 1.5rem;">git push</code>
+                            <br>سيقوم GitHub بتحديث موقعك على الإنترنت تلقائياً خلال ثوانٍ وبدون إعادة الإعداد.
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Slide 6 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-globe"></i> الدرس الرابع • نطاق مخصص</span>
+                    <h2 class="slide-title">ربط نطاق مخصص (Custom Domain)</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-signature"></i> <strong>إضفاء الطابع الاحترافي:</strong> ربط اسم نطاق خاص بك (مثل <code>www.myname.com</code>) بدلاً من نطاق GitHub.</li>
+                        <li><i class="fa-solid fa-sliders"></i> <strong>الإعداد في GitHub:</strong> اكتب نطاقك الخاص في حقل Custom domain داخل إعدادات Pages ثم اضغط Save.</li>
+                        <li><i class="fa-solid fa-network-wired"></i> <strong>ربط الـ DNS:</strong> في لوحة تحكم نطاقك (مثل GoDaddy أو Namecheap):
+                            <br>• أضف سجل من نوع <strong>CNAME</strong> يوجه النطاق الفرعي <code>www</code> إلى <code>username.github.io</code>.
+                            <br>• أو أضف سجلات من نوع <strong>A</strong> تشير إلى عناوين IP الأربعة الخاصة بـ GitHub.
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Slide 7 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-server"></i> الدرس الرابع • Hostinger</span>
+                    <h2 class="slide-title">الاستضافة الاحترافية: Hostinger</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-crown"></i> <strong>دعم كامل للمواقع الديناميكية:</strong> تتيح لك تشغيل قواعد بيانات MySQL ولغات برمجة السيرفر (PHP, Node.js, Python, Laravel).</li>
+                        <li><i class="fa-solid fa-sliders"></i> <strong>لوحة تحكم hPanel:</strong> لوحة تحكم سهلة الاستخدام لإدارة الملفات، قواعد البيانات، حسابات البريد، والنطاقات.</li>
+                        <li><i class="fa-solid fa-shield"></i> <strong>حماية وأداء أعلى:</strong> حماية متقدمة ضد الهجمات، ودعم فني متكامل على مدار الساعة.</li>
+                        <li><i class="fa-solid fa-upload"></i> <strong>مرونة النشر:</strong> يمكنك رفع كود موقعك يدوياً عبر مدير الملفات، أو ربطه بمستودع Git الخاص بك.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 8 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-file-zipper"></i> الدرس الرابع • رفع يدوي</span>
+                    <h2 class="slide-title">الرفع إلى Hostinger عبر مدير الملفات</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-hammer"></i> <strong>الخطوة 1: بناء المشروع:</strong> قم بإنشاء النسخة النهائية من موقعك محلياً (مثل <code>npm run build</code> لمشاريع React).</li>
+                        <li><i class="fa-solid fa-file-archive"></i> <strong>الخطوة 2: الضغط:</strong> قم بضغط ملفات المشروع في ملف واحد بصيغة <strong>ZIP</strong> لتسريع عملية الرفع.</li>
+                        <li><i class="fa-solid fa-folder-open"></i> <strong>الخطوة 3: فتح المجلد:</strong> ادخل للوحة hPanel -> اختر <strong>File Manager</strong> -> افتح المجلد <strong>public_html</strong>.</li>
+                        <li><i class="fa-solid fa-arrow-up-from-bracket"></i> <strong>الخطوة 4: الرفع والفك:</strong> ارفع ملف ZIP إلى داخل <code>public_html</code> ثم قم بفك الضغط (Extract) هناك.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 9 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-code-branch"></i> الدرس الرابع • الرفع التلقائي</span>
+                    <h2 class="slide-title">الرفع التلقائي والمستمر عبر Git في Hostinger</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-link"></i> <strong>الخطوة 1: الربط:</strong> ادخل إلى hPanel -> اختر قسم <strong>Advanced</strong> -> ثم اضغط على <strong>Git</strong>.</li>
+                        <li><i class="fa-solid fa-paste"></i> <strong>الخطوة 2: الإعداد:</strong> أدخل رابط مستودع GitHub الخاص بك (HTTPS أو SSH) وحدد الفرع الرئيسي <code>main</code> ثم اضغط <strong>Create</strong>.</li>
+                        <li><i class="fa-solid fa-gears"></i> <strong>الخطوة 3: التحديث المستمر:</strong> انسخ رابط الـ <strong>Webhook URL</strong> المتاح لك في الاستضافة وضعه في إعدادات مستودع GitHub.</li>
+                        <li><i class="fa-solid fa-bolt"></i> <strong>النتيجة السحرية:</strong> بمجرد كتابة <code>git push</code> محلياً، سيتصل GitHub بالاستضافة ويحدث موقعك في ثوانٍ تلقائياً!</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 10 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-clipboard-list"></i> الدرس الرابع • مقارنة</span>
+                    <h2 class="slide-title">مقارنة سريعة بين استضافة GitHub و Hostinger</h2>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>الميزة</th>
+                                <th>GitHub Pages</th>
+                                <th>Hostinger</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>التكلفة</strong></td>
+                                <td>مجانية تماماً (Free)</td>
+                                <td>مدفوعة باشتراك شهري/سنوي</td>
+                            </tr>
+                            <tr>
+                                <td><strong>نوع المواقع</strong></td>
+                                <td>ثابتة فقط (Static)</td>
+                                <td>ثابتة وديناميكية (Dynamic)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>قواعد البيانات</strong></td>
+                                <td>لا يدعم</td>
+                                <td>يدعم MySQL بشكل كامل</td>
+                            </tr>
+                            <tr>
+                                <td><strong>المزامنة مع Git</strong></td>
+                                <td>تلقائية ومدمجة</td>
+                                <td>مدعومة عبر Webhooks</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Slide 11 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-circle-play"></i> الدرس الرابع • تمرين عملي</span>
+                    <h2 class="slide-title">تمرين الدرس الرابع: استضافة موقعك الأول</h2>
+                    <ul class="slide-content-list">
+                        <li>رفع وتفعيل موقع ويب حقيقي على خوادم الاستضافة:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre># 1. تأكد من وجود ملف index.html في جذر مستودعك المحلي على جهازك.
+# 2. قم بعمل Commit و Push للمستودع على GitHub للتأكد من تحديث النسخة السحابية.
+# 3. اذهب إلى إعدادات المستودع (Settings) -> ثم اختر قسم Pages.
+# 4. قم باختيار الفرع main والمجلد /root، واضغط على زر Save لتفعيل الموقع.
+# 5. انتظر دقيقة ثم قم بزيارة الرابط الممنوح لك وتأكد من أن الموقع يعمل بكفاءة على الإنترنت!</pre>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Control Bar -->
+    <div class="control-bar">
+        <div class="shortcut-tip">
+            <span class="key-badge">→</span>
+            <span class="key-badge">←</span>
+            <span>للتنقل بين الشرائح، أو مفتاح المسافة</span>
+            <span class="key-badge">Space</span>
+        </div>
+
+        <!-- Progress Indicator -->
+        <div class="progress-container">
+            <span class="progress-text" id="progressText">1 / 10</span>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressBarFill"></div>
+            </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="action-buttons">
+            <button class="nav-btn" id="prevBtn" disabled>
+                <span>السابق</span>
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button class="nav-btn" id="nextBtn">
+                <i class="fa-solid fa-chevron-right"></i>
+                <span>التالي</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressText = document.getElementById('progressText');
+        const progressBarFill = document.getElementById('progressBarFill');
+
+        // Initial render
+        updateSlideView();
+
+        // Slide navigation functions
+        function goToSlide(index) {
+            if (index >= 0 && index < slides.length) {
+                // Remove active classes
+                slides[currentSlideIndex].classList.remove('active');
+                
+                // Set new index
+                currentSlideIndex = index;
+                
+                // Add active class
+                slides[currentSlideIndex].classList.add('active');
+                
+                updateSlideView();
+            }
+        }
+
+        function updateSlideView() {
+            // Disable/Enable buttons
+            prevBtn.disabled = currentSlideIndex === 0;
+            nextBtn.disabled = currentSlideIndex === slides.length - 1;
+
+            // Update progress
+            const progressPercent = ((currentSlideIndex + 1) / slides.length) * 100;
+            progressBarFill.style.width = `${progressPercent}%`;
+            progressText.innerText = `${currentSlideIndex + 1} / ${slides.length}`;
+        }
+
+        // Navigation Handlers
+        prevBtn.addEventListener('click', () => goToSlide(currentSlideIndex - 1));
+        nextBtn.addEventListener('click', () => goToSlide(currentSlideIndex + 1));
+
+        // Keyboard Handlers
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                goToSlide(currentSlideIndex + 1);
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                goToSlide(currentSlideIndex - 1);
+            }
+        });
+
+        // Copy Code utility (if used)
+        function copyCode(btn) {
+            const pre = btn.nextElementSibling;
+            navigator.clipboard.writeText(pre.innerText).then(() => {
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = `<i class="fa-solid fa-check" style="color: var(--accent-cyan);"></i> copied!`;
+                btn.style.borderColor = 'var(--accent-cyan)';
+                setTimeout(() => {
+                    btn.innerHTML = originalHtml;
+                    btn.style.borderColor = 'var(--border-glass)';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

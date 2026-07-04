@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دورة Git & GitHub الاحترافية - اليوم الثالث</title>
+    <!-- Google Fonts: Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #111827;
+            --bg-glass: rgba(17, 24, 39, 0.7);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --accent-git: #f05032;
+            --accent-github: #4f46e5;
+            --accent-cyan: #06b6d4;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --shadow-glow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background-image: 
+                radial-gradient(at 10% 20%, rgba(240, 80, 50, 0.05) 0px, transparent 50%),
+                radial-gradient(at 90% 10%, rgba(79, 70, 229, 0.05) 0px, transparent 50%),
+                radial-gradient(at 50% 80%, rgba(6, 182, 212, 0.03) 0px, transparent 50%);
+        }
+
+        /* Top Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: rgba(11, 15, 25, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-glass);
+            z-index: 10;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-area i {
+            font-size: 1.8rem;
+            color: var(--accent-git);
+        }
+
+        .logo-area h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--text-main), var(--accent-git));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Main Grid Area */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            flex-grow: 1;
+            height: calc(100vh - 65px);
+        }
+
+        /* Slide Viewer */
+        .slide-container {
+            position: relative;
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: rgba(17, 24, 39, 0.3);
+            overflow: hidden;
+        }
+
+        .slide-wrapper {
+            width: 100%;
+            max-width: 800px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .slide {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .slide-num {
+            font-size: 0.9rem;
+            color: var(--accent-cyan);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .slide-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 2rem;
+            line-height: 1.3;
+            position: relative;
+            display: inline-block;
+        }
+
+        .slide-title::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            right: 0;
+            width: 60px;
+            height: 4px;
+            background: var(--accent-git);
+            border-radius: 2px;
+        }
+
+        .slide-content-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .slide-content-list li {
+            font-size: 1.15rem;
+            line-height: 1.7;
+            color: #d1d5db;
+            position: relative;
+            padding-right: 2.2rem;
+        }
+
+        .slide-content-list li i {
+            position: absolute;
+            right: 0;
+            top: 0.3rem;
+            color: var(--accent-cyan);
+            font-size: 1rem;
+        }
+
+        .slide-content-list li strong {
+            color: #ffffff;
+        }
+
+        /* Slide Code Box */
+        .code-box {
+            background: #0d1117;
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+            position: relative;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .code-box pre {
+            color: #c9d1d9;
+            font-family: 'Consolas', 'Courier New', Courier, monospace;
+            overflow-x: auto;
+            font-size: 0.95rem;
+            white-space: pre-wrap;
+        }
+
+        .code-box .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: var(--text-muted);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .code-box .copy-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent-cyan);
+        }
+
+        /* Bottom Control Bar */
+        .control-bar {
+            background-color: var(--bg-secondary);
+            border-top: 1px solid var(--border-glass);
+            padding: 0.75rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-grow: 1;
+            max-width: 50%;
+        }
+
+        .progress-bar-bg {
+            background: rgba(255, 255, 255, 0.05);
+            height: 6px;
+            border-radius: 10px;
+            flex-grow: 1;
+            overflow: hidden;
+            border: 1px solid var(--border-glass);
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, var(--accent-git), var(--accent-cyan));
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            min-width: 60px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: var(--text-main);
+            padding: 0.5rem 1.25rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent-github);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            border-color: var(--border-glass);
+        }
+
+        /* Keyboard shortcuts tip */
+        .shortcut-tip {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .key-badge {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            font-family: monospace;
+        }
+
+        /* Diagrams style */
+        .diagram-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 1.5rem;
+            gap: 1.5rem;
+        }
+
+        .diagram-node {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            text-align: center;
+            font-size: 0.9rem;
+            min-width: 120px;
+            position: relative;
+        }
+
+        .diagram-node.active-node {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.15);
+            background: rgba(6, 182, 212, 0.02);
+        }
+
+        .diagram-arrow {
+            display: flex;
+            align-items: center;
+            color: var(--accent-cyan);
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="logo-area">
+            <i class="fa-brands fa-git-alt"></i>
+            <h1>دورة Git & GitHub الاحترافية - اليوم الثالث</h1>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace-grid" id="mainGrid">
+        <!-- Slide Viewer -->
+        <div class="slide-container">
+            <div class="slide-wrapper" id="slidesWrapper">
+
+                <!-- ==================== DAY 3 SLIDES (25-36) ==================== -->
+                <!-- Slide 25 -->
+                <div class="slide active">
+                    <span class="slide-num"><i class="fa-solid fa-people-group"></i> اليوم الثالث • مقدمة</span>
+                    <h2 class="slide-title">اليوم الثالث: بيئة العمل الجماعية والمتقدمة</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-check"></i> <strong>العمل كمجموعات:</strong> آليات العمل الجماعي وتقسيم المهام بين المبرمجين.</li>
+                        <li><i class="fa-solid fa-check"></i> <strong>الفروع والدمج (Branches):</strong> عزل التعديلات البرمجية وتطوير الخصائص بأمان.</li>
+                        <li><i class="fa-solid fa-check"></i> <strong>حل التعارضات:</strong> السيطرة الكاملة على تعارضات الكود البرمجية وتجنب فقدان البيانات.</li>
+                        <li><i class="fa-solid fa-check"></i> <strong>أدوات الإدارة السحابية:</strong> Pull Requests, Issues, Projects.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 26 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-code-branch"></i> اليوم الثالث • المفاهيم</span>
+                    <h2 class="slide-title">مفهوم الفروع (Branching)</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-tree"></i> <strong>الفرع الرئيسي (`main`):</strong> يحتوي على الكود المستقر والجاهز للإنتاج دائماً.</li>
+                        <li><i class="fa-solid fa-code-fork"></i> <strong>الفروع الجانبية (`feature-branch`):</strong> مسار منفصل كلياً للعمل على ميزة جديدة دون التأثير على الكود الرئيسي.</li>
+                        <li><i class="fa-solid fa-shield-halved"></i> <strong>الأمان:</strong> إذا تلف كود الفرع الجانبي، يبقى الفرع الرئيسي سليماً تماماً.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 27 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-terminal"></i> اليوم الثالث • الأوامر</span>
+                    <h2 class="slide-title">إدارة وفحص الفروع محلياً</h2>
+                    <ul class="slide-content-list">
+                        <li>أوامر فحص وإنشاء والتحويل بين الفروع المختلفة:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre>git branch                 # عرض الفروع الحالية
+git branch feature-login   # إنشاء فرع جديد
+git checkout feature-login # الانتقال للفرع الجديد
+
+# طريقة مختصرة (إنشاء وانتقال فوري)
+git checkout -b feature-payment</pre>
+                    </div>
+                </div>
+
+                <!-- Slide 28 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-code-merge"></i> اليوم الثالث • الأوامر</span>
+                    <h2 class="slide-title">دمج فروع الكود: git merge</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-angles-left"></i> <strong>الخطوة 1:</strong> انتقل للفرع الرئيسي المستهدف أولاً:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre>git checkout main</pre>
+                    </div>
+                    <ul class="slide-content-list" style="margin-top: 1rem;">
+                        <li><i class="fa-solid fa-angles-left"></i> <strong>الخطوة 2:</strong> ادمج تعديلات الفرع الجانبي فيه:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre>git merge feature-login</pre>
+                    </div>
+                </div>
+
+                <!-- Slide 29 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-triangle-exclamation"></i> اليوم الثالث • المفاهيم</span>
+                    <h2 class="slide-title">ما هو تعارض الدمج؟ (Merge Conflict)</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-triangle-exclamation" style="color: #ef4444;"></i> يحدث تعارض عندما يقوم شخصان بتعديل نفس السطر البرمجي في نفس الملف.</li>
+                        <li><i class="fa-solid fa-ban"></i> لا يستطيع Git تمييز الكود الأصح تلقائياً لتفادي مسح عمل أحدهما.</li>
+                        <li><i class="fa-solid fa-circle-info"></i> يوقف Git الدمج فوراً ويضع علامات التعارض داخل الملف ويطلب منك التدخل البشري لحل المشكلة.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 30 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-file-shield"></i> اليوم الثالث • حل المشاكل</span>
+                    <h2 class="slide-title">كيف نحل تعارض الدمج يدوياً؟</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-check"></i> افتح الملف المتأثر في VS Code وركز على العلامات التالية:</li>
+                    </ul>
+                    <div class="code-box">
+                        <pre>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+تعديلك الحالي (الفرع النشط حالياً)
+=======
+تعديل المطور الآخر القادم من الفرع الثاني
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature-branch</pre>
+                    </div>
+                    <ul class="slide-content-list" style="margin-top: 1rem;">
+                        <li><i class="fa-solid fa-check"></i> اختر الكود المناسب، احذف العلامات التحذيرية، احفظ الملف، ثم نفذ:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre>git add .
+git commit -m "Resolved Merge Conflict in dashboard"</pre>
+                    </div>
+                </div>
+
+                <!-- Slide 31 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-code-pull-request"></i> اليوم الثالث • العمل الجماعي</span>
+                    <h2 class="slide-title">طلبات السحب (Pull Requests)</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-envelope-open-text"></i> **طلب السحب (PR):** إشعار سحابي على GitHub تطلب فيه دمج فرعك الجانبي بالرئيسي.</li>
+                        <li><i class="fa-solid fa-comments"></i> **نقاش برمجى:** مساحة مخصصة للتحاور ومناقشة التعديلات سطر بوسطر مع زملائك.</li>
+                        <li><i class="fa-solid fa-shield-halved"></i> **أمان التعديل:** لا يُدمج الكود إلا بعد المراجعة والتحقق من سلامة الأكواد.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 32 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-user-check"></i> اليوم الثالث • العمل الجماعي</span>
+                    <h2 class="slide-title">مراجعة الكود البرمجى (Code Review)</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-quote-right"></i> **التعليق المباشر:** إمكانية ترك تعليقات واقتراحات لتحسين الكود على أسطر محددة.</li>
+                        <li><i class="fa-solid fa-check-circle"></i> **الموافقات (Approvals):** تتطلب المشاريع البرمجية موافقة مطور أو أكثر قبل الدمج.</li>
+                        <li><i class="fa-solid fa-bolt"></i> **الدمج السحابي (Merge):** يتم الدمج بضغطة زر واحدة من GitHub بعد استيفاء الشروط.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 33 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-list-check"></i> اليوم الثالث • الإدارة</span>
+                    <h2 class="slide-title">GitHub Issues & Projects</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-bug"></i> <strong>GitHub Issues:</strong> تذاكر لتسجيل الأخطاء (Bugs)، أو طلب الميزات الجديدة، ومتابعتها.</li>
+                        <li><i class="fa-solid fa-kanban"></i> <strong>GitHub Projects:</strong> لوحات عمل رشيقة (Kanban) لمتابعة تقدم المهمة (ToDo -> In Progress -> Done).</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 34 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-circle-check"></i> اليوم الثالث • نصائح</span>
+                    <h2 class="slide-title">أفضل الممارسات لفرق العمل الاحترافية</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-check"></i> قم بعمل Commits دورية وصغيرة وموجهة لمهمة واحدة.</li>
+                        <li><i class="fa-solid fa-check"></i> اكتب رسائل Commit معبرة وواضحة جداً للفريق.</li>
+                        <li><i class="fa-solid fa-check"></i> **قاعدة ذهبية:** لا تعدل مباشرة على الفرع الرئيسي `main`.</li>
+                        <li><i class="fa-solid fa-check"></i> قم بعمل `git pull` باستمرار قبل بدء العمل البرمجي لتجنب التعارضات.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 35 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-flag-checkered"></i> اليوم الثالث • مراجعة</span>
+                    <h2 class="slide-title">رحلتنا البرمجية: مراجعة وخاتمة</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-check"></i> **اليوم الأول:** مفاهيم التتبع، التثبيت، والعمل الفردي محلياً.</li>
+                        <li><i class="fa-solid fa-check"></i> **اليوم الثاني:** المزامنة السحابية ومشاركة الأكواد على GitHub.</li>
+                        <li><i class="fa-solid fa-check"></i> **اليوم الثالث:** الفروع، العمل الجماعي، وحل التعارضات البرمجية.</li>
+                        <li><i class="fa-solid fa-star"></i> **الممارسة المستمرة** هي سر التميز في عالم هندسة البرمجيات.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 36 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-circle-play"></i> اليوم الثالث • تمرين عملي</span>
+                    <h2 class="slide-title">تمرين اليوم الثالث: العمل الجماعي والتعارض</h2>
+                    <ul class="slide-content-list">
+                        <li>التطبيق الثنائي المشترك لحل تحدي الدمج والتعارض:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre># 1. مبرمج (أ) يدعو مبرمج (ب) كمساهم (Collaborator) في مستودع GitHub.
+# 2. مبرمج (ب) يستنسخ المستودع: git clone &lt;url&gt;
+# 3. يعدل الطرفان على نفس السطر في نفس الملف محلياً في فترتين متزامنتين.
+# 4. يقوم مبرمج (أ) بالرفع بنجاح: git add -&gt; git commit -&gt; git push
+# 5. يحاول مبرمج (ب) الرفع ليرفض النظام ويطلب منه المزامنة.
+# 6. يقوم مبرمج (ب) بكتابة: git pull ليحدث التعارض.
+# 7. يحل مبرمج (ب) التعارض في محرر الأكواد، ثم ينفذ: git add . -&gt; git commit -&gt; git push</pre>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Control Bar -->
+    <div class="control-bar">
+        <div class="shortcut-tip">
+            <span class="key-badge">→</span>
+            <span class="key-badge">←</span>
+            <span>للتنقل بين الشرائح، أو مفتاح المسافة</span>
+            <span class="key-badge">Space</span>
+        </div>
+
+        <!-- Progress Indicator -->
+        <div class="progress-container">
+            <span class="progress-text" id="progressText">1 / 12</span>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressBarFill"></div>
+            </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="action-buttons">
+            <button class="nav-btn" id="prevBtn" disabled>
+                <span>السابق</span>
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button class="nav-btn" id="nextBtn">
+                <i class="fa-solid fa-chevron-right"></i>
+                <span>التالي</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressText = document.getElementById('progressText');
+        const progressBarFill = document.getElementById('progressBarFill');
+
+        // Initial render
+        updateSlideView();
+
+        // Slide navigation functions
+        function goToSlide(index) {
+            if (index >= 0 && index < slides.length) {
+                // Remove active classes
+                slides[currentSlideIndex].classList.remove('active');
+                
+                // Set new index
+                currentSlideIndex = index;
+                
+                // Add active class
+                slides[currentSlideIndex].classList.add('active');
+                
+                updateSlideView();
+            }
+        }
+
+        function updateSlideView() {
+            // Disable/Enable buttons
+            prevBtn.disabled = currentSlideIndex === 0;
+            nextBtn.disabled = currentSlideIndex === slides.length - 1;
+
+            // Update progress
+            const progressPercent = ((currentSlideIndex + 1) / slides.length) * 100;
+            progressBarFill.style.width = `${progressPercent}%`;
+            progressText.innerText = `${currentSlideIndex + 1} / ${slides.length}`;
+        }
+
+        // Navigation Handlers
+        prevBtn.addEventListener('click', () => goToSlide(currentSlideIndex - 1));
+        nextBtn.addEventListener('click', () => goToSlide(currentSlideIndex + 1));
+
+        // Keyboard Handlers
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                goToSlide(currentSlideIndex + 1);
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                goToSlide(currentSlideIndex - 1);
+            }
+        });
+
+        // Copy Code utility
+        function copyCode(btn) {
+            const pre = btn.nextElementSibling;
+            navigator.clipboard.writeText(pre.innerText).then(() => {
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = `<i class="fa-solid fa-check" style="color: var(--accent-cyan);"></i> copied!`;
+                btn.style.borderColor = 'var(--accent-cyan)';
+                setTimeout(() => {
+                    btn.innerHTML = originalHtml;
+                    btn.style.borderColor = 'var(--border-glass)';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

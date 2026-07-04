@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دورة Git & GitHub الاحترافية - اليوم الثاني</title>
+    <!-- Google Fonts: Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #111827;
+            --bg-glass: rgba(17, 24, 39, 0.7);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --accent-git: #f05032;
+            --accent-github: #4f46e5;
+            --accent-cyan: #06b6d4;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --shadow-glow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background-image: 
+                radial-gradient(at 10% 20%, rgba(240, 80, 50, 0.05) 0px, transparent 50%),
+                radial-gradient(at 90% 10%, rgba(79, 70, 229, 0.05) 0px, transparent 50%),
+                radial-gradient(at 50% 80%, rgba(6, 182, 212, 0.03) 0px, transparent 50%);
+        }
+
+        /* Top Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: rgba(11, 15, 25, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-glass);
+            z-index: 10;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-area i {
+            font-size: 1.8rem;
+            color: var(--accent-git);
+        }
+
+        .logo-area h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--text-main), var(--accent-git));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Main Grid Area */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            flex-grow: 1;
+            height: calc(100vh - 65px);
+        }
+
+        /* Slide Viewer */
+        .slide-container {
+            position: relative;
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: rgba(17, 24, 39, 0.3);
+            overflow: hidden;
+        }
+
+        .slide-wrapper {
+            width: 100%;
+            max-width: 800px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .slide {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .slide-num {
+            font-size: 0.9rem;
+            color: var(--accent-cyan);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .slide-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 2rem;
+            line-height: 1.3;
+            position: relative;
+            display: inline-block;
+        }
+
+        .slide-title::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            right: 0;
+            width: 60px;
+            height: 4px;
+            background: var(--accent-git);
+            border-radius: 2px;
+        }
+
+        .slide-content-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .slide-content-list li {
+            font-size: 1.15rem;
+            line-height: 1.7;
+            color: #d1d5db;
+            position: relative;
+            padding-right: 2.2rem;
+        }
+
+        .slide-content-list li i {
+            position: absolute;
+            right: 0;
+            top: 0.3rem;
+            color: var(--accent-cyan);
+            font-size: 1rem;
+        }
+
+        .slide-content-list li strong {
+            color: #ffffff;
+        }
+
+        /* Slide Code Box */
+        .code-box {
+            background: #0d1117;
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1.5rem;
+            position: relative;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .code-box pre {
+            color: #c9d1d9;
+            font-family: 'Consolas', 'Courier New', Courier, monospace;
+            overflow-x: auto;
+            font-size: 0.95rem;
+            white-space: pre-wrap;
+        }
+
+        .code-box .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: var(--text-muted);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .code-box .copy-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent-cyan);
+        }
+
+        /* Bottom Control Bar */
+        .control-bar {
+            background-color: var(--bg-secondary);
+            border-top: 1px solid var(--border-glass);
+            padding: 0.75rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-grow: 1;
+            max-width: 50%;
+        }
+
+        .progress-bar-bg {
+            background: rgba(255, 255, 255, 0.05);
+            height: 6px;
+            border-radius: 10px;
+            flex-grow: 1;
+            overflow: hidden;
+            border: 1px solid var(--border-glass);
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, var(--accent-git), var(--accent-cyan));
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            min-width: 60px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: var(--text-main);
+            padding: 0.5rem 1.25rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent-github);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            border-color: var(--border-glass);
+        }
+
+        /* Keyboard shortcuts tip */
+        .shortcut-tip {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .key-badge {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            font-family: monospace;
+        }
+
+        /* Diagrams style */
+        .diagram-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 1.5rem;
+            gap: 1.5rem;
+        }
+
+        .diagram-node {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            text-align: center;
+            font-size: 0.9rem;
+            min-width: 120px;
+            position: relative;
+        }
+
+        .diagram-node.active-node {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.15);
+            background: rgba(6, 182, 212, 0.02);
+        }
+
+        .diagram-arrow {
+            display: flex;
+            align-items: center;
+            color: var(--accent-cyan);
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="logo-area">
+            <i class="fa-brands fa-git-alt"></i>
+            <h1>دورة Git & GitHub الاحترافية - اليوم الثاني</h1>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace-grid" id="mainGrid">
+        <!-- Slide Viewer -->
+        <div class="slide-container">
+            <div class="slide-wrapper" id="slidesWrapper">
+
+                <!-- ==================== DAY 2 SLIDES (15-24) ==================== -->
+                <!-- Slide 15 -->
+                <div class="slide active">
+                    <span class="slide-num"><i class="fa-solid fa-cloud-arrow-up"></i> اليوم الثاني • مقدمة</span>
+                    <h2 class="slide-title">اليوم الثاني: رفع المشاريع ومزامنة السحاب</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-check"></i> <strong>الخروج للعالم الخارجي:</strong> ربط كودك المحلي بالسحاب والاحتفاظ بنسخ احتياطية آمنة.</li>
+                        <li><i class="fa-solid fa-check"></i> <strong>أدوات الربط:</strong> فهم أوامر الربط والدفع والسحب الأساسية.</li>
+                        <li><i class="fa-solid fa-check"></i> <strong>مشروع التدريب:</strong> محاكاة رفع ومتابعة تغييرات مستودع <strong>VS Code</strong> على GitHub.</li>
+                        <li><i class="fa-solid fa-check"></i> <strong>الأمان:</strong> حماية مستودعك وإعداد هويتك باستخدام المفاتيح البرمجية.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 16 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-network-wired"></i> اليوم الثاني • المفاهيم</span>
+                    <h2 class="slide-title">ما هو المستودع البعيد؟ (Remote Repo)</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-server"></i> <strong>الاستضافة الخارجية:</strong> مستودع Git الخاص بك والمخزن على خوادم سحابية (مثل GitHub).</li>
+                        <li><i class="fa-solid fa-bullseye"></i> <strong>مصدر الحقيقة الموحد:</strong> المرجع الرئيسي والوحيد الذي يلتقي فيه جميع أعضاء فريقك البرمجي.</li>
+                        <li><i class="fa-solid fa-share-nodes"></i> <strong>المشاركة والتزامن:</strong> كل عضو لديه نسخة محلية كاملة تتصل بالمستودع السحابي.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 17 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-link"></i> اليوم الثاني • الأوامر</span>
+                    <h2 class="slide-title">ربط المستودع السحابي: git remote</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-plus"></i> <strong>أمر الربط الأساسي:</strong> إضافة اتصال سحابي جديد لمشروعك محلياً:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre>git remote add origin https://github.com/USERNAME/VS Code-app.git</pre>
+                    </div>
+                    <ul class="slide-content-list" style="margin-top: 1rem;">
+                        <li><i class="fa-solid fa-magnifying-glass"></i> <strong>فحص وتدقيق عناوين المزامنة:</strong></li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre>git remote -v</pre>
+                    </div>
+                </div>
+
+                <!-- Slide 18 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-arrow-up-from-bracket"></i> اليوم الثاني • الأوامر</span>
+                    <h2 class="slide-title">رفع الملفات للسحاب: git push</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-rocket"></i> <strong>الرفع الأول (تعريف المرجع):</strong> رفع الفرع وتحديده كفرع افتراضي:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre>git push -u origin main</pre>
+                    </div>
+                    <ul class="slide-content-list" style="margin-top: 1rem;">
+                        <li><i class="fa-solid fa-check-double"></i> <strong>الرفع اللاحق (مباشر وسريع):</strong> يكتفى بكتابة:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre>git push</pre>
+                    </div>
+                </div>
+
+                <!-- Slide 19 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-arrows-spin"></i> اليوم الثاني • الأوامر</span>
+                    <h2 class="slide-title">جلب التغييرات: git pull مقابل git fetch</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-cloud-arrow-down"></i> <strong>`git fetch` (الاستكشاف الآمن):</strong> جلب بيانات التحديثات من GitHub دون دمجها في أكوادك المحلية.</li>
+                        <li><i class="fa-solid fa-cloud-arrow-down" style="color: var(--accent-cyan);"></i> <strong>`git pull` (المزامنة الفورية):</strong> جلب التعديلات ودمجها مباشرة في كودك الحالي.</li>
+                        <li><i class="fa-solid fa-equals"></i> <strong>المعادلة البرمجية:</strong> <code style="color: var(--accent-cyan);">git pull = git fetch + git merge</code></li>
+                    </ul>
+                </div>
+
+                <!-- Slide 20 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-play"></i> اليوم الثاني • تطبيق عملي</span>
+                    <h2 class="slide-title">تطبيق: رفع مشروع VS Code لأول مرة</h2>
+                    <ul class="slide-content-list">
+                        <li>الخطوات المتبعة لتهيئة وربط المستودع ودفع الكود لـ GitHub:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre># 1. تهيئة المستودع وإضافة الملفات
+git init
+git add .
+git commit -m "Initial Commit: Add VS Code Source Files"
+
+# 2. تغيير اسم الفرع الرئيسي لـ main وربط المستودع البعيد
+git branch -M main
+git remote add origin https://github.com/your-username/VS Code-app.git
+
+# 3. دفع الملفات للسحاب وتثبيت الفرع
+git push -u origin main</pre>
+                    </div>
+                </div>
+
+                <!-- Slide 21 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-arrows-spin"></i> اليوم الثاني • المفاهيم</span>
+                    <h2 class="slide-title">دورة حياة المطور اليومية (Workflow)</h2>
+                    <ul class="slide-content-list">
+                        <li>تتلخص دورة التطوير والمزامنة المستمرة في الخطوات التالية:</li>
+                    </ul>
+                    <div class="diagram-container">
+                        <div class="diagram-node">1. Pull التحديثات</div>
+                        <div class="diagram-arrow">→</div>
+                        <div class="diagram-node">2. تعديل الكود</div>
+                        <div class="diagram-arrow">→</div>
+                        <div class="diagram-node">3. Add & Commit</div>
+                        <div class="diagram-arrow">→</div>
+                        <div class="diagram-node">4. Push للسحاب</div>
+                    </div>
+                </div>
+
+                <!-- Slide 22 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-lock"></i> اليوم الثاني • الأمان</span>
+                    <h2 class="slide-title">التحقق من الهوية: HTTPS ضد SSH</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-shield"></i> <strong>HTTPS:</strong> الاتصال البسيط والافتراضي، يتطلب استخدام رمز وصول شخصي (Personal Access Token) مصمت للأمان.</li>
+                        <li><i class="fa-solid fa-key"></i> <strong>SSH (أمان فائق):</strong> استخدام زوج مفاتيح مشفر (عام وخاص)، ووضع العام على GitHub ليتم التعرف على حاسوبك آلياً دون كتابة كلمة مرور تكراراً.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 23 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-desktop"></i> اليوم الثاني • واجهة المستخدم</span>
+                    <h2 class="slide-title">متابعة التغييرات من موقع GitHub</h2>
+                    <ul class="slide-content-list">
+                        <li><i class="fa-solid fa-search"></i> تصفح تاريخ الـ **Commits** الكامل على الويب.</li>
+                        <li><i class="fa-solid fa-code-compare"></i> مقارنة التغيرات في الأسطر سطر بوسطر.</li>
+                        <li><i class="fa-solid fa-file-code"></i> استعراض التعديلات باللون **الأخضر** للإضافة والـ **أحمر** للحذف.</li>
+                    </ul>
+                </div>
+
+                <!-- Slide 24 -->
+                <div class="slide">
+                    <span class="slide-num"><i class="fa-solid fa-circle-play"></i> اليوم الثاني • تمرين عملي</span>
+                    <h2 class="slide-title">تمرين اليوم الثاني: التحدي السحابي</h2>
+                    <ul class="slide-content-list">
+                        <li>قم بتطبيق خطوات الرفع والمزامنة كالتالي:</li>
+                    </ul>
+                    <div class="code-box">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i> copy</button>
+                        <pre># 1. أنشئ مستودع سحابي باسم VS Code-cloud على GitHub
+# 2. اربط مستودعك المحلي به
+git remote add origin https://github.com/USERNAME/VS Code-cloud.git
+
+# 3. ارفع ملفات الـ PDFs والمشروع
+git push -u origin main
+
+# 4. قم بتعديل ملف نصي محلياً واكتب التحديث
+# 5. قم بعمل Add و Commit ثم Push للتحديث الأخير
+# 6. افتح موقع GitHub وتأكد من تحديث الكود وتاريخ التعديل</pre>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Control Bar -->
+    <div class="control-bar">
+        <div class="shortcut-tip">
+            <span class="key-badge">→</span>
+            <span class="key-badge">←</span>
+            <span>للتنقل بين الشرائح، أو مفتاح المسافة</span>
+            <span class="key-badge">Space</span>
+        </div>
+
+        <!-- Progress Indicator -->
+        <div class="progress-container">
+            <span class="progress-text" id="progressText">1 / 10</span>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressBarFill"></div>
+            </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="action-buttons">
+            <button class="nav-btn" id="prevBtn" disabled>
+                <span>السابق</span>
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button class="nav-btn" id="nextBtn">
+                <i class="fa-solid fa-chevron-right"></i>
+                <span>التالي</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressText = document.getElementById('progressText');
+        const progressBarFill = document.getElementById('progressBarFill');
+
+        // Initial render
+        updateSlideView();
+
+        // Slide navigation functions
+        function goToSlide(index) {
+            if (index >= 0 && index < slides.length) {
+                // Remove active classes
+                slides[currentSlideIndex].classList.remove('active');
+                
+                // Set new index
+                currentSlideIndex = index;
+                
+                // Add active class
+                slides[currentSlideIndex].classList.add('active');
+                
+                updateSlideView();
+            }
+        }
+
+        function updateSlideView() {
+            // Disable/Enable buttons
+            prevBtn.disabled = currentSlideIndex === 0;
+            nextBtn.disabled = currentSlideIndex === slides.length - 1;
+
+            // Update progress
+            const progressPercent = ((currentSlideIndex + 1) / slides.length) * 100;
+            progressBarFill.style.width = `${progressPercent}%`;
+            progressText.innerText = `${currentSlideIndex + 1} / ${slides.length}`;
+        }
+
+        // Navigation Handlers
+        prevBtn.addEventListener('click', () => goToSlide(currentSlideIndex - 1));
+        nextBtn.addEventListener('click', () => goToSlide(currentSlideIndex + 1));
+
+        // Keyboard Handlers
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                goToSlide(currentSlideIndex + 1);
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                goToSlide(currentSlideIndex - 1);
+            }
+        });
+
+        // Copy Code utility
+        function copyCode(btn) {
+            const pre = btn.nextElementSibling;
+            navigator.clipboard.writeText(pre.innerText).then(() => {
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = `<i class="fa-solid fa-check" style="color: var(--accent-cyan);"></i> copied!`;
+                btn.style.borderColor = 'var(--accent-cyan)';
+                setTimeout(() => {
+                    btn.innerHTML = originalHtml;
+                    btn.style.borderColor = 'var(--border-glass)';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
